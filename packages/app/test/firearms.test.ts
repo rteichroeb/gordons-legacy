@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { importGrtLoad, parseFirearm, serializeFirearm, type Firearm, type Load } from '@gordons-legacy/formats';
 import { describe, expect, test } from 'vitest';
 import { chamberedFor, choosableFirearms, FirearmLibrary, firearmFromLoad, newFirearm, withFirearm, type FirearmEntry } from '../src/state/firearms.ts';
 import { EntryConflict } from '../src/state/entry-revision.ts';
 import { memoryStore } from '../src/state/indexed-db.ts';
 
-const fixture = new URL('../../formats/test/fixtures/maintainer/glock17_eng5_n340_115grain_xtp_PLUS-P.grtload', import.meta.url).pathname;
+// fileURLToPath, not `.pathname`: a checkout path with a space is percent-encoded in the URL.
+const fixture = fileURLToPath(new URL('../../formats/test/fixtures/maintainer/glock17_eng5_n340_115grain_xtp_PLUS-P.grtload', import.meta.url));
 const result = importGrtLoad(readFileSync(fixture, 'utf8'), { fileName: 'glock17.grtload' });
 const glock: Load = result.ok ? result.value : (() => { throw new Error('fixture'); })();
 

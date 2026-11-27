@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { grtDatabaseRecord, type GrtDatabaseRecord, type GrtDatabaseTable, type GrtDatabaseValue } from '@gordons-legacy/formats';
 import { describe, expect, it } from 'vitest';
 import { catalogueDocuments } from '../../../tools/data/build-grt-catalogue.ts';
@@ -43,7 +44,8 @@ describe('which records of GRT database are published', () => {
   });
 
   it('reads an export folder and reports the row ids no row has', () => {
-    const powders = readTableExport(FIXTURES.pathname, 'propellant');
+    // fileURLToPath, not `.pathname`: a checkout path with a space is percent-encoded in the URL.
+    const powders = readTableExport(fileURLToPath(FIXTURES), 'propellant');
     expect(powders.records.map((record) => record['id'])).toEqual([5, 6, 490, 536, 589]);
     expect(powders.unreadableRows).toEqual([]);
     expect(powders.missingRowIds).toHaveLength(589 - 5);

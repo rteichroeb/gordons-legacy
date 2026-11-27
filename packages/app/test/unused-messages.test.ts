@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { en } from '../src/i18n/en.ts';
 
@@ -33,7 +34,8 @@ function sources(folder: string): string {
     .join('\n');
 }
 
-const code = sources(new URL('../src', import.meta.url).pathname);
+// fileURLToPath, not `.pathname`: a checkout path with a space is percent-encoded in the URL.
+const code = sources(fileURLToPath(new URL('../src', import.meta.url)));
 
 test('every message is used: a leftover key is one more string to translate five times', () => {
   const unused = Object.keys(en).filter((key) => {
