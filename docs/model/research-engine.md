@@ -46,7 +46,10 @@ State: time t, burnt fraction z, projectile travel x, projectile velocity v, res
    GRT's initial-pressure factor F_ps = 1 + Ba · F_Ba · p_s (p_s in bar; a switch, on by default:
    removing it would slow the burn and lower the peak), and without GRT's smoothing of B. Burning stops
    at z = 1. Vieille's law with exponent 1 is itself a model choice; erosive burning and grain fracture
-   are not represented.
+   are not represented. **Fork (Ryland, 2026-11-27):** `ResearchOptions.pressureExponent` makes the exponent α a
+   switch, dz/dt ∝ (p̄ / p₀)^α, default 1. It exists for refitting powders to published tables, where GRT's
+   α = 1 grows the peak pressure far too steeply with the charge (PROGRESS.md, 2026-11-27); with α ≠ 1 the
+   vivacity's unit changes and Ba must be refitted with it.
 
 2. **Effective mass.** With the twist fixed, the projectile's rotation adds inertia:
    M = m_p + I (2π / L_tw)², with I = m_p r² / 2 for a solid cylinder (open: better estimates for

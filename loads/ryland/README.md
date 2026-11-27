@@ -27,6 +27,7 @@ engine with them under the maker's own test conditions:
 ```sh
 node tools/ryland/compare-published.ts loads/ryland/private/hodgdon-published.json
 node tools/ryland/fit-published.ts loads/ryland/private/hodgdon-published.json --params Ba,k,a0,z1
+node tools/ryland/fit-published.ts loads/ryland/private/hodgdon-published.json --engine r1 --covolume --params Ba,k,alpha
 ```
 
 The fitter is exploratory: on 2026-11-27 no coefficients of GRT's burn model reproduced both published charges (see

@@ -19,6 +19,15 @@ export interface ResearchOptions {
   vivacityAveraging: boolean;
   /** Include the gas's covolume (Noble-Abel); off reproduces GRT's ideal-gas free volume. */
   covolume: boolean;
+  /**
+   * Exponent α of Vieille's law, dz/dt ∝ (p̄ / p₀)^α. 1 (the default, and the design's) is GRT's
+   * reading of its vivacity; rifle powders are usually quoted between 0.7 and 1. With α ≠ 1 the
+   * vivacity's unit changes (s⁻¹ per technical atmosphere to the α), so a powder's Ba has to be fitted
+   * together with its α: this switch is for such fits, not for GRT's powder data as it stands. The
+   * motive: GRT's peak pressure grows about as the cube of the charge where published tables grow far
+   * less steeply, and a lower α is the one term of the burn law that flattens that slope.
+   */
+  pressureExponent?: number;
 }
 
 /**
@@ -26,7 +35,7 @@ export interface ResearchOptions {
  * burn far too fast (research-engine.md, First results). Physically the covolume belongs; it comes
  * back with powder data fitted for it.
  */
-export const DEFAULT_RESEARCH_OPTIONS: ResearchOptions = { vivacityAveraging: false, covolume: false };
+export const DEFAULT_RESEARCH_OPTIONS: ResearchOptions = { vivacityAveraging: false, covolume: false, pressureExponent: 1 };
 
 /** Below this travel, the averaged vivacity is not yet defined and the instantaneous one is used, m. */
 const AVERAGING_START = 1e-6;
@@ -130,7 +139,9 @@ export class ResearchModel {
     const { shotshell, initialPressure } = this.inputs;
     // GRT's initial-pressure factor, with p_s in bar as GRT writes it.
     const factor = shotshell ? 1 : b * CONFIG.vivacityInitialPressureFactor * initialPressure + 1;
-    return b * factor * (meanPressure / TECHNICAL_ATMOSPHERE);
+    const exponent = this.options.pressureExponent ?? 1;
+    const relativePressure = meanPressure / TECHNICAL_ATMOSPHERE;
+    return b * factor * (exponent === 1 ? relativePressure : relativePressure ** exponent);
   }
 
   /** The state's derivative, for the integrator; `moving` selects the phase. */

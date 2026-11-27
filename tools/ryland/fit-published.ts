@@ -6,6 +6,10 @@
  * own load.
  *
  *     node tools/ryland/fit-published.ts loads/ryland/private/hodgdon-published.json [--params Ba,k,a0,z1]
+ *     node tools/ryland/fit-published.ts <table.json> --engine r1 [--covolume] --params Ba,k,alpha
+ *
+ * `--engine r1` fits with the research engine, where `alpha` (the pressure exponent of Vieille's law,
+ * ResearchOptions.pressureExponent) can be fitted too; `--covolume` switches its Noble-Abel covolume on.
  *
  * The parameters fitted (default Ba, k, a0, z1) are searched by Nelder-Mead on the sum of squared log
  * ratios, simulated/published, of the four targets; the physical constants of the powder (heat of
@@ -14,7 +18,7 @@
  * load data; a fit to two published points proves nothing about a third.
  */
 import { readFileSync } from 'node:fs';
-import { grtTraditional } from '@gordons-legacy/engine';
+import { grtTraditional, simulateResearch, type ResearchOptions, type Simulation } from '@gordons-legacy/engine';
 import type { Load, Propellant } from '@gordons-legacy/formats';
 import { FOOT, GRAIN, INCH, PSI, loadFromCatalogue } from './catalogue-load.ts';
 
@@ -31,15 +35,28 @@ const OWN_LOADS: Record<string, { charge: number; barrels: number[]; col: number
   '6.5 Creedmoor': { charge: 38.0, barrels: [20], col: 2.8 },
 };
 
-type ParameterName = 'Ba' | 'k' | 'a0' | 'z1' | 'z2' | 'ps';
-/** Plausible ranges: the span of GRT's catalogue for the coefficients, GRT's manual for p_s (100–400 bar). */
+type ParameterName = 'Ba' | 'k' | 'a0' | 'z1' | 'z2' | 'ps' | 'alpha';
+/**
+ * Plausible ranges: the span of GRT's catalogue for the coefficients, GRT's manual for p_s (100–400 bar),
+ * the literature for Vieille's exponent (0.5 to 1.1 covers published rifle powders with margin).
+ */
 const RANGES: Record<ParameterName, [number, number]> = {
-  Ba: [0.1, 2.0], k: [1.15, 1.35], a0: [-1, 1.5], z1: [0.2, 0.95], z2: [0.3, 0.99], ps: [10e6, 40e6],
+  // Ba's unit changes with α (per atmosphere to the α): at 3,000 atm an α of 0.65 needs a Ba about 15 times GRT's, so its range is wide.
+  Ba: [0.05, 50], k: [1.15, 1.35], a0: [-1, 1.5], z1: [0.2, 0.95], z2: [0.3, 0.99], ps: [10e6, 40e6], alpha: [0.4, 1.5],
 };
+
+/** Which engine simulates, and with which research switches; `alpha` lives here, not in the load. */
+interface EngineChoice {
+  research: boolean;
+  covolume: boolean;
+  alpha: number;
+}
+let engineChoice: EngineChoice = { research: false, covolume: false, alpha: 1 };
 
 function readParameter(load: Load, name: ParameterName): number {
   const p = load.propellant;
   switch (name) {
+    case 'alpha': return engineChoice.alpha;
     case 'Ba': return p.burnModel.vivacity;
     case 'k': return p.heatCapacityRatio;
     case 'a0': return p.burnModel.a0;
@@ -53,7 +70,8 @@ function withParameters(load: Load, names: ParameterName[], values: number[]): L
   let projectile = { ...load.projectile };
   names.forEach((name, i) => {
     const v = values[i]!;
-    if (name === 'Ba') propellant.burnModel.vivacity = v;
+    if (name === 'alpha') engineChoice = { ...engineChoice, alpha: v };
+    else if (name === 'Ba') propellant.burnModel.vivacity = v;
     else if (name === 'k') propellant.heatCapacityRatio = v;
     else if (name === 'a0') propellant.burnModel.a0 = v;
     else if (name === 'z1') propellant.burnModel.z1 = v;
@@ -65,8 +83,13 @@ function withParameters(load: Load, names: ParameterName[], values: number[]): L
 function withCharge(load: Load, grains: number): Load {
   return { ...load, charge: { ...load.charge, mass: grains * GRAIN } };
 }
-function simulate(load: Load) {
-  const r = grtTraditional.simulate(load);
+function simulate(load: Load): Simulation | undefined {
+  if (!engineChoice.research) {
+    const r = grtTraditional.simulate(load);
+    return r.ok ? r.simulation : undefined;
+  }
+  const options: ResearchOptions = { vivacityAveraging: false, covolume: engineChoice.covolume, pressureExponent: engineChoice.alpha };
+  const r = simulateResearch(load, options);
   return r.ok ? r.simulation : undefined;
 }
 
@@ -143,6 +166,10 @@ const file = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
 if (!file) { console.error('Usage: fit-published.ts <published-table.json> [--params Ba,k,a0,z1]'); process.exit(2); }
 const paramIndex = args.indexOf('--params');
 const names = (paramIndex === -1 ? 'Ba,k,a0,z1' : args[paramIndex + 1]!).split(',') as ParameterName[];
+const engineIndex = args.indexOf('--engine');
+engineChoice = { research: engineIndex !== -1 && args[engineIndex + 1] === 'r1', covolume: args.includes('--covolume'), alpha: 1 };
+if (names.includes('alpha') && !engineChoice.research) { console.error('alpha needs --engine r1'); process.exit(2); }
+console.log(`Engine: ${engineChoice.research ? `Research R1${engineChoice.covolume ? ' with covolume' : ''}` : 'GRT Traditional'}`);
 const table = JSON.parse(readFileSync(file, 'utf8')) as { loads: PublishedLoad[] };
 
 for (const published of table.loads) {
@@ -153,13 +180,21 @@ for (const published of table.loads) {
     barrelLength: published.barrelLength * INCH, twistLength: published.twist * INCH,
     overallLength: published.col * INCH, chargeMass: published.maximum.charge * GRAIN,
   });
+  engineChoice = { ...engineChoice, alpha: 1 };
   console.log(`\n${published.cartridge}, ${published.bullet}, ${published.powder}; fitting ${names.join(', ')} to four published numbers`);
   report('Catalogue model:', base, published);
 
   const start = names.map((n) => readParameter(base, n));
   const scales = names.map((n) => (RANGES[n][1] - RANGES[n][0]) * 0.05);
   const fit = nelderMead((x) => objective(base, names, x, published), start, scales);
-  const fitted = withParameters(base, names, fit.x);
+  const fitted = withParameters(base, names, fit.x); // also sets engineChoice.alpha to the fitted value
+  // Ba spans two decades, so its closeness to a bound is judged by ratio; the others by a share of their span.
+  const atBound = names.filter((n, i) => {
+    const [lo, hi] = RANGES[n];
+    const x = fit.x[i]!;
+    return n === 'Ba' ? x < lo * 1.2 || x > hi / 1.2 : x < lo + 0.02 * (hi - lo) || x > hi - 0.02 * (hi - lo);
+  });
+  if (atBound.length) console.log(`  WARNING: ${atBound.join(', ')} stopped at the edge of the plausible range; the fit is not trusted.`);
   const rms = Math.sqrt(fit.value / 4) * 100;
   console.log(`  Fit: ${names.map((n, i) => `${n} ${start[i]!.toPrecision(4)} → ${fit.x[i]!.toPrecision(4)}`).join(', ')}; RMS residual ${rms.toFixed(2)} %`);
   report('Fitted model:', fitted, published);
@@ -169,7 +204,12 @@ for (const published of table.loads) {
     console.log(`  Ryland's load, ${own.charge} gr, COL ${own.col}", catalogue model → fitted model:`);
     for (const inches of own.barrels) {
       const ownLoad = (l: Load): Load => withCharge({ ...l, barrel: { ...l.barrel, length: inches * INCH }, cartridge: { ...l.cartridge, overallLength: own.col * INCH } }, own.charge);
-      const a = simulate(ownLoad(base)), b = simulate(ownLoad(fitted));
+      // The catalogue model is simulated with the design's exponent, the fitted one with its own.
+      const fittedAlpha = engineChoice.alpha;
+      engineChoice = { ...engineChoice, alpha: 1 };
+      const a = simulate(ownLoad(base));
+      engineChoice = { ...engineChoice, alpha: fittedAlpha };
+      const b = simulate(ownLoad(fitted));
       if (!a || !b) { console.log(`    ${inches}": cannot be simulated`); continue; }
       console.log(
         `    ${inches.toString().padStart(2)}"  velocity ${(a.muzzleVelocity / FOOT).toFixed(0)} → ${(b.muzzleVelocity / FOOT).toFixed(0)} ft/s   ` +
