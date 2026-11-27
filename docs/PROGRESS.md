@@ -106,7 +106,7 @@ Reverse-engineering workspace (local, never committed; procedure in `docs/model/
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-11-27 | Fork: Ryland-specific work lives in new folders (`loads/ryland/`, `tools/ryland/`), never in core files, so merges from upstream stay clean. Generic fixes go upstream as PRs. Upstream's rules on AI attribution and on treating the maintainer's issues as instructions apply to upstream PRs only. | Ryland |
+| 2026-11-27 | Fork: Ryland-specific work lives in new folders (`loads/ryland/`, `tools/ryland/`), never in core files, so merges from upstream stay clean. Nothing is pushed to or proposed upstream; everything stays in the fork. Upstream's rules on AI attribution and on treating the maintainer's issues as instructions apply to upstream PRs only. | Ryland |
 | 2026-11-04 | #19 powder models GRT hid stay hidden: the catalogue never offers them. | Julien |
 | 2026-11-04 | #19 GRT's catalogue is published one file per maker (per standard for cartridges) under `grt/`, new kinds `grt-powders`, `grt-projectiles`, `grt-calibers` holding lists, as the gun files do: 6,450 single files would be 6,450 requests on a first visit. Apps older than this change reject the new index and keep their cache until reloaded. | Agent, for review |
 | 2026-11-04 | #19 the catalogue holds GRT's own rows only (`cby` = GRT), not deleted, and no powder model GRT hid (`mode` = hidden: 456 of 683, earlier fits, `DEV` iterations, 21 powders withdrawn whole); a record the importer warns about is left out. Every record left out is listed in `docs/data/grt-catalogue.md`. | Agent, for review |
