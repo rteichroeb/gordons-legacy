@@ -32,3 +32,14 @@ node tools/ryland/fit-published.ts loads/ryland/private/hodgdon-published.json -
 
 The fitter is exploratory: on 2026-11-27 no coefficients of GRT's burn model reproduced both published charges (see
 `docs/PROGRESS.md`), so no fitted model is used. Velocity comparison only; the engine's pressure stays untrusted.
+
+Many rows at once, read by hand into `private/raw/` (one Hodgdon result page per file), parsed and fitted per powder with
+half the rows held out:
+
+```sh
+node tools/ryland/parse-hodgdon.ts loads/ryland/private/raw loads/ryland/private/hodgdon-rows.json
+node tools/ryland/fit-powder.ts loads/ryland/private/hodgdon-rows.json H4350 --engine r1 --params Ba,alpha --jacketed
+```
+
+`tools/ryland/hodgdon-components.ts` maps Hodgdon's cartridge names and bullet abbreviations to the catalogue; a row
+without a confident match is skipped, never guessed.
