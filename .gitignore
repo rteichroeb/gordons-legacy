@@ -7,3 +7,6 @@ tools/data/firearms/.*/
 
 # TypeScript build state, written by `tsc -b`.
 tsconfig.tsbuildinfo
+
+# Makers' published load tables kept for private comparison only (licensing); never committed.
+loads/ryland/private/

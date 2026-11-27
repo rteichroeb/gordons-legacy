@@ -17,3 +17,13 @@ Sweep a load over barrel lengths, optionally calibrated to a measured velocity a
 node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-h1000.json --lengths 26,24,22
 node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-h1000.json --calibrate 2850fps
 ```
+
+## Private: makers' published tables
+
+`private/` is git-ignored. It holds the rows of makers' published load tables for these loads (Hodgdon's
+Reloading Data Center, read by hand for the two loads above), which are not ours to publish. Compare the
+engine with them under the maker's own test conditions:
+
+```sh
+node tools/ryland/compare-published.ts loads/ryland/private/hodgdon-published.json
+```
