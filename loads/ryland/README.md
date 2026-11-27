@@ -39,7 +39,10 @@ half the rows held out:
 ```sh
 node tools/ryland/parse-hodgdon.ts loads/ryland/private/raw loads/ryland/private/hodgdon-rows.json
 node tools/ryland/fit-powder.ts loads/ryland/private/hodgdon-rows.json H4350 --engine r1 --params Ba,alpha --jacketed
+node tools/ryland/fit-powder.ts loads/ryland/private/hodgdon-rows.json H4350 --engine r1 --params Ba,alpha,psMono
 ```
+
+`psMono` and `psJacketed` fit an initial pressure per bullet construction class (`tools/ryland/bullet-class.ts`).
 
 `tools/ryland/hodgdon-components.ts` maps Hodgdon's cartridge names and bullet abbreviations to the catalogue; a row
 without a confident match is skipped, never guessed.
