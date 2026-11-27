@@ -1,0 +1,19 @@
+# Ryland's loads (fork only)
+
+Load files for Ryland's own rifles, used as fixtures and acceptance tests for velocity comparison
+against his chronograph. They are not load data: every charge must be checked against the powder and
+bullet makers' published data.
+
+Values marked as assumptions in each file's notes (case capacity, COAL, primer, rifle mass) are
+placeholders until measured. Replace them before trusting any comparison.
+
+| File | Rifle | Status |
+|---|---|---|
+| `bergara-hmr-pro-6.5-prc-143-eldx-h1000.json` | Bergara HMR Pro, 6.5 PRC, 26", 1:8", Lapua brass | capacity, COAL, primer and chrono reading not yet measured |
+
+Sweep a load over barrel lengths, optionally calibrated to a measured velocity at the file's own length:
+
+```sh
+node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-h1000.json --lengths 26,24,22
+node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-h1000.json --calibrate 2850fps
+```
