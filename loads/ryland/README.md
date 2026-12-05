@@ -18,6 +18,15 @@ node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-
 node tools/ryland/barrel-sweep.ts loads/ryland/bergara-hmr-pro-6.5-prc-143-eldx-h1000.json --calibrate 2850fps
 ```
 
+## Chronograph data
+
+Measured velocities from Ryland's Garmin Xero C1 Pro, one folder per range day, raw `.fit` files kept alongside CSVs.
+Read each folder's `NOTES.md` first: it says which charges are confirmed and which are not.
+
+| Folder | Contents |
+|---|---|
+| `chrono/2026-12-05/` | Fierce Fury 6.5 CM ladder 39.5-41.5 gr N555 (143 ELD-X, Peterson N150, −0.5 °C) and an UNCONFIRMED HMR Pro 6.5 PRC string (13 shots, 2943.9 fps avg at 26", probably 56.4 gr H1000) |
+
 ## Private: makers' published tables
 
 `private/` is git-ignored. It holds the rows of makers' published load tables for these loads (Hodgdon's
