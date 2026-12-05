@@ -25,7 +25,7 @@ Read each folder's `NOTES.md` first: it says which charges are confirmed and whi
 
 | Folder | Contents |
 |---|---|
-| `chrono/2026-12-05/` | Fierce Fury 6.5 CM ladder 39.5-41.5 gr N555 (143 ELD-X, Peterson N150, −0.5 °C) and an UNCONFIRMED HMR Pro 6.5 PRC string (13 shots, 2943.9 fps avg at 26", probably 56.4 gr H1000) |
+| `chrono/2026-12-05/` | Fierce Fury 6.5 CM ladder 39.5-41.5 gr N555 (143 ELD-X, Peterson N150, −0.5 °C) and an HMR Pro 6.5 PRC string, 56.4 gr H1000 confirmed (13 shots, 2943.9 fps avg at 26"; file still named 54.2gr-UNCONFIRMED) |
 
 ## Private: makers' published tables
 

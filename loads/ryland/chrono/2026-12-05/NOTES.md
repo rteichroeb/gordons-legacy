@@ -35,7 +35,7 @@ How the charges were matched to sessions: Ryland's handwritten range notes and h
   - COAL: 2.800" target. Not measured per round.
   - Primer: unknown.
   - Twist: 1:8 assumed, not measured.
-- **The PRC session:** the file name assumes the old fixture load, 54.2 gr H1000. On 2026-11-28 Ryland said his settled PRC load is **56.4 gr H1000** and planned to shoot about 20 of it over the Garmin, so this string is more likely 56.4 gr. Still unconfirmed.
+- **The PRC session: confirmed 56.4 gr H1000 under the 143 ELD-X** (Ryland, 2026-12-05), not the 54.2 gr in the file name. It grouped under 1 MOA at 300 yards. The 13 shots still have ES 91 and SD 24, so check them for fouling or cold-bore shots before using the average to calibrate.
   - With 13 shots, ES 91 and SD 24, it may mix loads or include fouling and cold-bore shots.
   - **Do not use it to calibrate** the barrel-length sweep until Ryland confirms all 13 were that one load.
   - If he does confirm, 2943.9 fps at 26" is the measured velocity for `--calibrate`.
