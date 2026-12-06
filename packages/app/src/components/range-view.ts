@@ -52,8 +52,14 @@ export class RangeView extends LitElement {
       <section class="range-view">
         <h2>${icon('target')} ${t('range.title')}</h2>
         <p class="range-load">
-          ${load.title} · ${load.barrel.name} · ${load.propellant.maker} ${load.propellant.product}
-          · ${t('range.simulatedAt', { temperature: quantity(load.charge.temperature, 'temperature', 0) })}
+          ${[
+            load.title,
+            load.barrel.name,
+            `${load.propellant.maker} ${load.propellant.product}`.trim(),
+            t('range.simulatedAt', { temperature: quantity(load.charge.temperature, 'temperature', 0) }),
+          ]
+            .filter((part) => part !== '')
+            .join(' · ')}
         </p>
         <p class="warning">${t('safety.simulated')}</p>
         <p class="note">${t('range.help')}</p>
