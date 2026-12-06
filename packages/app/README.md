@@ -48,6 +48,7 @@ src/
     curve-table.ts        the curve as a table
     ladder-view.ts        the ladder: simulations, legend, table, the rung shown in full
     range-view.ts         <gl-range-view>: the range screen, one card per charge, for a phone
+    account-dialog.ts     <gl-account-dialog>: fork, the account: sync status, password, sign-out
     problems-view.ts      why a load can't be simulated
     measurements-view.ts  chronograph measurements beside the simulated velocities; calibration
     obt-view.ts           OBT nodes near the load and the charge for each
@@ -100,7 +101,11 @@ src/
                         repository delivered nothing of
   sync/                 the bench ↔ phone exchange (issue #21): what is exchanged and how it merges
                         (sync-payload.ts), cutting it into QR frames and back (qr-frames.ts), reading a QR
-                        code from the camera (qr-decoder.ts)
+                        code from the camera (qr-decoder.ts). Fork (Ryland): accounts on his server
+                        (packages/server): signing in and out (account-session.ts), keeping each store
+                        the same on every device, offline first (server-sync.ts), the settings as one
+                        record (settings-record.ts); state/account-storage.ts names the account's own
+                        IndexedDB database
   icons/icons.ts        original SVG icons
   measurements/         statistics of measured shots; reading chronograph CSV exports and Garmin Xero
                         session files (.fit); a day at the range (range-session.ts)

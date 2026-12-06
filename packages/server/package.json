@@ -1,0 +1,11 @@
+{
+  "name": "@gordons-legacy/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fork (Ryland): serves the app behind its own sign-in and keeps each account's records.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
+}

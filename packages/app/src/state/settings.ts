@@ -15,7 +15,8 @@ export interface Settings {
   keyboardShortcuts: boolean;
 }
 
-const STORAGE_KEY = 'gordons-legacy.settings';
+/** Where the settings are kept in the browser's storage; exported for their sync (sync/settings-record.ts). */
+export const SETTINGS_KEY = 'gordons-legacy.settings';
 
 /** Settings saved in the browser, with defaults from the browser's languages. */
 export function loadSettings(storage: Storage | undefined, browserLanguages: readonly string[]): Settings {
@@ -28,7 +29,7 @@ export function loadSettings(storage: Storage | undefined, browserLanguages: rea
     keyboardShortcuts: false,
   };
   try {
-    const saved: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '{}');
+    const saved: unknown = JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}');
     if (typeof saved !== 'object' || saved === null || Array.isArray(saved)) return defaults;
     const fields = saved as Record<string, unknown>;
     const unitSystem = fields.unitSystem === 'imperial' ? 'imperial' : 'metric';
@@ -56,7 +57,7 @@ export function saveSettings(storage: Storage | undefined, settings: Settings): 
   // A browser may refuse the write (storage blocked for the site, or full). Changing a unit must not
   // throw out of the click that changed it; the setting then holds for the session only.
   try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(settings));
+    storage?.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // Nothing to do here: the shell already says that this browser remembers nothing.
   }

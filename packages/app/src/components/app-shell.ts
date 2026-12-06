@@ -27,7 +27,6 @@ import './library-view.ts';
 import './load-editor.ts';
 import { Library } from '../state/library.ts';
 import { EntryConflict } from '../state/entry-revision.ts';
-import { indexedDbStorage } from '../state/library-storage.ts';
 import { ComponentLibrary, type ComponentEntry } from '../state/components.ts';
 import { choosableFirearms, FirearmLibrary, firearmFromLoad, withFirearm, type FirearmEntry } from '../state/firearms.ts';
 import { cachedFirearms, fetchFirearms } from '../state/published-firearms.ts';
@@ -38,7 +37,13 @@ import './sync-dialog.ts';
 import type { FirearmSave } from './firearm-dialog.ts';
 import './firearm-dialog.ts';
 import './firearm-picker.ts';
-import { indexedDbStore } from '../state/indexed-db.ts';
+import { indexedDbStore, type RecordStore } from '../state/indexed-db.ts';
+import { rememberAccount, signedInAccount } from '../state/account-storage.ts';
+import { API, bringInLocalRecords, checkSession, signInAddress, syncStateKey } from '../sync/account-session.ts';
+import { ServerSync, type SyncedStore } from '../sync/server-sync.ts';
+import { settingsChanged, settingsRecordStore, SETTINGS_ID } from '../sync/settings-record.ts';
+import type { LibraryEntry } from '../state/library-storage.ts';
+import './account-dialog.ts';
 import './converter-dialog.ts';
 import './units-dialog.ts';
 import './close-document-dialog.ts';
@@ -70,6 +75,7 @@ export class AppShell extends LitElement {
     editedFirearm: { state: true },
     batch: { state: true },
     syncOpen: { state: true },
+    accountOpen: { state: true },
     batchBusy: { state: true },
     batchError: { state: true },
     firearmPickerOpen: { state: true },
@@ -101,6 +107,7 @@ export class AppShell extends LitElement {
   declare batch: { name: string; load: Load } | undefined;
   /** Whether the bench ↔ phone exchange is open (sync-dialog.ts). */
   declare syncOpen: boolean;
+  declare accountOpen: boolean;
   /** True while a batch is being taken off the shelf. */
   declare batchBusy: boolean;
   /** Why the open batch could not be taken off the shelf, shown in its dialog. */
@@ -121,13 +128,16 @@ export class AppShell extends LitElement {
   /** The browser's storage, or nothing when the browser refuses it (browser-storage.ts). */
   private readonly storage = browserStorage();
   private readonly store = new DocumentStore(this.storage, Date.now, 'deferred');
-  private readonly library = new Library(indexedDbStorage());
+  /** Fork (Ryland): the account this browser is signed in to, when served with accounts (sync/account-session.ts). */
+  private readonly account = signedInAccount(this.storage);
+  private readonly sync = this.account === undefined ? undefined : this.accountSync(this.account);
+  private readonly library = new Library(this.recordStore<LibraryEntry>('library'));
   private readonly saveDocument = documentSaver(this.store, this.library);
   /** Why the last save to the library failed, as shown to the user. */
   private lastSaveError = '';
-  private readonly components = new ComponentLibrary(indexedDbStore<ComponentEntry>('components'));
-  private readonly firearms = new FirearmLibrary(indexedDbStore<FirearmEntry>('firearms'));
-  private readonly inventory = new Inventory(indexedDbStore<StockItem>('inventory'));
+  private readonly components = new ComponentLibrary(this.recordStore<ComponentEntry>('components'));
+  private readonly firearms = new FirearmLibrary(this.recordStore<FirearmEntry>('firearms'));
+  private readonly inventory = new Inventory(this.recordStore<StockItem>('inventory'));
   private settings: Settings = loadSettings(this.storage, navigator.languages);
 
   constructor() {
@@ -147,6 +157,7 @@ export class AppShell extends LitElement {
     this.closeError = '';
     this.newLoadOpen = false;
     this.syncOpen = false;
+    this.accountOpen = false;
     this.batchBusy = false;
     this.batchError = '';
     this.shortcutsOpen = false;
@@ -161,6 +172,8 @@ export class AppShell extends LitElement {
     this.inventory.subscribe(() => this.requestUpdate());
     this.components.subscribe(() => this.requestUpdate());
     void this.components.useRepository(indexedDbDataCache(), (url) => fetch(url));
+    this.sync?.subscribe(() => this.requestUpdate());
+    void this.startAccount();
     // Ask the browser not to clear the library under storage pressure; it may still refuse.
     void navigator.storage?.persist?.();
     document.documentElement.lang = this.settings.language;
@@ -196,6 +209,7 @@ export class AppShell extends LitElement {
           unitSystem: this.settings.unitSystem,
           language: this.settings.language,
           engine: this.context.engine,
+          account: this.account && this.sync ? { username: this.account, status: this.sync.status, pending: this.sync.pending } : undefined,
         },
         {
           newLoad: () => (this.newLoadOpen = true),
@@ -213,6 +227,7 @@ export class AppShell extends LitElement {
           setEngine: (id) => this.setEngine(id),
           showAbout: () => (this.aboutOpen = true),
           showShortcuts: () => (this.shortcutsOpen = true),
+          showAccount: () => (this.accountOpen = true),
         },
         this.context,
       )}
@@ -287,6 +302,10 @@ export class AppShell extends LitElement {
         @export=${(event: CustomEvent<Firearm>) => download(serializeFirearm(event.detail), `${event.detail.name.trim() || 'gun'}.firearm.json`)}
         @close=${() => (this.editedFirearm = undefined)}
       ></gl-firearm-dialog>
+      ${this.account && this.sync
+        ? html`<gl-account-dialog .open=${this.accountOpen} .username=${this.account} .sync=${this.sync} .context=${this.context}
+            @close=${() => (this.accountOpen = false)}></gl-account-dialog>`
+        : nothing}
       <gl-sync-dialog .open=${this.syncOpen} .library=${this.library} .inventory=${this.inventory} .context=${this.context}
         @close=${() => (this.syncOpen = false)}></gl-sync-dialog>
       <gl-batch-dialog .batch=${this.batch} .items=${this.inventory.entries} .busy=${this.batchBusy} .error=${this.batchError} .context=${this.context}
@@ -907,7 +926,82 @@ export class AppShell extends LitElement {
 
   private applySettings(): void {
     saveSettings(this.storage, this.settings);
+    if (this.sync) {
+      settingsChanged(this.storage);
+      this.sync.markChanged('settings', SETTINGS_ID);
+    }
     this.context = createContext(this.settings.language, this.settings.units, engineById(this.settings.engine));
+  }
+
+  /** A store of the app's records: sent to the server when signed in to an account, else the browser's own. */
+  private recordStore<T extends { id: string }>(name: Exclude<SyncedStore, 'settings'>): RecordStore<T> {
+    return this.sync ? this.sync.tracked<T>(name) : indexedDbStore<T>(name);
+  }
+
+  /** Fork (Ryland): the sync of an account's records with the server (sync/server-sync.ts). */
+  private accountSync(account: string): ServerSync {
+    const raw = <T extends { id: string } & Record<string, unknown>>(name: 'library' | 'components' | 'firearms' | 'inventory') => indexedDbStore<T>(name);
+    return new ServerSync({
+      stores: {
+        library: raw('library'),
+        components: raw('components'),
+        firearms: raw('firearms'),
+        inventory: raw('inventory'),
+        settings: settingsRecordStore(this.storage) as unknown as RecordStore<{ id: string } & Record<string, unknown>>,
+      },
+      readState: () => remembered(this.storage, syncStateKey(account)),
+      writeState: (text) => void remember(this.storage, syncStateKey(account), text),
+      fetch: (url, init) => fetch(url, init),
+      api: API,
+      pulled: (stores) => void this.pulled(stores),
+      conflictCopy: (record) => ({
+        ...record,
+        id: crypto.randomUUID(),
+        revision: crypto.randomUUID(),
+        name: this.context.t('account.conflictCopy', { name: String(record.name ?? ''), date: new Date().toLocaleString(this.settings.language) }),
+      }),
+    });
+  }
+
+  /**
+   * Asks the server who is signed in, and follows: to the sign-in page when no one is, to the account's
+   * own data when the browser remembered another. Offline, the app goes on with the account it remembers.
+   */
+  private async startAccount(): Promise<void> {
+    const session = await checkSession((url, init) => fetch(url, init));
+    if (session.state === 'signedOut') {
+      location.replace(signInAddress(location));
+      return;
+    }
+    if (session.state === 'signedIn' && session.username !== this.account) {
+      rememberAccount(this.storage, session.username);
+      // Reloaded into the account's data, unless the browser refuses to remember it: no reload loop then.
+      if (signedInAccount(this.storage) === session.username) location.reload();
+      return;
+    }
+    if (!this.sync) return;
+    if (session.state === 'signedIn') await bringInLocalRecords(this.storage, this.sync).catch((error: unknown) => console.warn('Records not brought in:', error));
+    window.addEventListener('online', () => void this.sync?.sync());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.sync?.sync();
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible') void this.sync?.sync();
+    }, 60_000);
+    await this.sync.sync();
+  }
+
+  /** Changes came in from the server: the app reads them again. */
+  private async pulled(stores: ReadonlySet<SyncedStore>): Promise<void> {
+    if (stores.has('library')) await this.library.refresh();
+    if (stores.has('components')) await this.components.refresh();
+    if (stores.has('firearms')) await this.firearms.refresh();
+    if (stores.has('inventory')) await this.inventory.refresh();
+    if (stores.has('settings')) {
+      this.settings = loadSettings(this.storage, navigator.languages);
+      document.documentElement.lang = this.settings.language;
+      this.context = createContext(this.settings.language, this.settings.units, engineById(this.settings.engine));
+    }
   }
 }
 

@@ -1,9 +1,13 @@
+import { databaseName, signedInAccount } from './account-storage.ts';
+
 /**
  * The app's IndexedDB database: one object store per kind of saved thing, keyed by `id`. Version 2 added
  * the user's components beside the library of loads; version 3 the data repository's files; version 4
  * the user's guns; version 5 the stock (inventory.ts).
+ *
+ * Fork (Ryland): a browser signed in to an account uses that account's database (account-storage.ts),
+ * read when the database is first opened.
  */
-const DATABASE = 'gordons-legacy';
 const VERSION = 5;
 export type StoreName = 'library' | 'components' | 'data' | 'firearms' | 'inventory';
 const STORES: StoreName[] = ['library', 'components', 'data', 'firearms', 'inventory'];
@@ -46,40 +50,66 @@ export function keyedRecords<T extends { id: string }>(values: readonly unknown[
   });
 }
 
-const opened = new Map<IDBFactory, Promise<IDBDatabase>>();
+/** Open connections, by factory and database name. */
+const opened = new Map<IDBFactory, Map<string, Promise<IDBDatabase>>>();
 
-function open(factory: IDBFactory): Promise<IDBDatabase> {
-  let database = opened.get(factory);
+function open(factory: IDBFactory, name: string): Promise<IDBDatabase> {
+  const byName = opened.get(factory) ?? new Map<string, Promise<IDBDatabase>>();
+  opened.set(factory, byName);
+  let database = byName.get(name);
   if (!database) {
     database = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = factory.open(DATABASE, VERSION);
+      const request = factory.open(name, VERSION);
       request.onupgradeneeded = () => {
         for (const name of STORES) if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name, { keyPath: 'id' });
       };
       request.onsuccess = () => {
         const connection = request.result;
-        const forget = () => { if (opened.get(factory) === database) opened.delete(factory); };
+        const forget = () => { if (byName.get(name) === database) byName.delete(name); };
         connection.onversionchange = () => { connection.close(); forget(); };
         connection.onclose = forget;
         resolve(connection);
       };
       request.onerror = () => reject(request.error);
     });
-    opened.set(factory, database);
+    byName.set(name, database);
     // A temporary denial must not make every subsequent operation reuse a rejected promise.
-    void database.catch(() => { if (opened.get(factory) === database) opened.delete(factory); });
+    void database.catch(() => { if (byName.get(name) === database) byName.delete(name); });
   }
   return database;
 }
 
-export function indexedDbStore<T extends { id: string }>(name: StoreName, factory: IDBFactory = indexedDB): RecordStore<T> {
+/** Closes a database and deletes it, with everything in it: an account's copy, at sign-out. */
+export async function deleteDatabase(name: string, factory: IDBFactory = indexedDB): Promise<void> {
+  const database = opened.get(factory)?.get(name);
+  opened.get(factory)?.delete(name);
+  if (database) (await database.catch(() => undefined))?.close();
+  await new Promise<void>((resolve, reject) => {
+    const request = factory.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    // Another tab holds it open: the deletion completes when that tab closes it.
+    request.onblocked = () => resolve();
+  });
+}
+
+/**
+ * A store of the app's database. `database` defaults to the signed-in account's (account-storage.ts);
+ * moving a browser's records into an account names the database of no account.
+ */
+export function indexedDbStore<T extends { id: string }>(
+  name: StoreName,
+  factory: IDBFactory = indexedDB,
+  database: string = databaseName(signedInAccount()),
+): RecordStore<T> {
+  const connect = () => open(factory, database);
   // Every record is read, then all are written or none, in one transaction: no other tab writes between.
   const putAllIf = async (records: readonly T[], unchanged: (stored: unknown, record: T) => boolean): Promise<boolean> => {
     // Nothing to write is written, as in memory: no read would ever decide it.
     if (records.length === 0) return true;
-    const database = await open(factory);
+    const connection = await connect();
     return new Promise<boolean>((resolve, reject) => {
-      const transaction = database.transaction(name, 'readwrite');
+      const transaction = connection.transaction(name, 'readwrite');
       const store = transaction.objectStore(name);
       const stored: unknown[] = [];
       let written = false;
@@ -100,9 +130,9 @@ export function indexedDbStore<T extends { id: string }>(name: StoreName, factor
     });
   };
   const run = async <R>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<R>): Promise<R> => {
-    const database = await open(factory);
+    const connection = await connect();
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction(name, mode);
+      const transaction = connection.transaction(name, mode);
       const request = action(transaction.objectStore(name));
       // Request success only means the operation ran; its transaction can still abort afterward.
       transaction.oncomplete = () => resolve(request.result);
@@ -121,9 +151,9 @@ export function indexedDbStore<T extends { id: string }>(name: StoreName, factor
     putIf: (record, unchanged) => putAllIf([record], (stored) => unchanged(stored)),
     putAllIf: (records, unchanged) => putAllIf(records, unchanged),
     update: async (id, change) => {
-      const database = await open(factory);
+      const connection = await connect();
       return new Promise<T | undefined>((resolve, reject) => {
-        const transaction = database.transaction(name, 'readwrite');
+        const transaction = connection.transaction(name, 'readwrite');
         const store = transaction.objectStore(name);
         let written: T | undefined;
         const read = store.get(id);

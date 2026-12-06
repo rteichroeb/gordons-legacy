@@ -193,6 +193,14 @@ export class ComponentLibrary {
     return () => this.listeners.delete(listener);
   }
 
+  /** Reads the user's own entries again: another device's may have come in (fork: sync/server-sync.ts). */
+  async refresh(): Promise<void> {
+    await this.ready;
+    const stored = await this.store.list();
+    this.entries = [...this.entries.filter((entry) => entry.source.origin !== 'user'), ...stored.flatMap(checked)];
+    this.changed();
+  }
+
   powders(): Array<Extract<ComponentEntry, { kind: 'propellant' }>> {
     return this.entries.filter((entry) => entry.kind === 'propellant');
   }

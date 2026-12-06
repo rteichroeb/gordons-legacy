@@ -4,6 +4,7 @@ import { LANGUAGE_NAMES, type Language } from '../i18n/i18n.ts';
 import { ENGINES } from '../state/engine-choice.ts';
 import { icon } from '../icons/icons.ts';
 import type { UnitSystem } from '../units/units.ts';
+import type { SyncStatus } from '../sync/server-sync.ts';
 // The app icon, inlined so that the single-file copy shows it too.
 import logo from '../../public/icon.svg?raw';
 import type { UiContext } from './context.ts';
@@ -25,6 +26,8 @@ export interface ToolbarState {
   language: Language;
   /** The engine every figure comes from, chosen here. */
   engine: Engine;
+  /** Fork (Ryland): the account signed in, when the app is served with accounts. */
+  account?: { username: string; status: SyncStatus; pending: number } | undefined;
 }
 
 /** What the toolbar's buttons do; the application shell provides them. */
@@ -45,6 +48,7 @@ export interface ToolbarActions {
   setEngine: (id: string) => void;
   showAbout: () => void;
   showShortcuts: () => void;
+  showAccount: () => void;
 }
 
 /** The files the Open button accepts: loads, components, pressure traces and chronograph exports. */
@@ -114,6 +118,15 @@ export function toolbar(state: ToolbarState, actions: ToolbarActions, context: U
         </label>
         <button class="tool" @click=${actions.showAbout}>${icon('info')}<span>${t('toolbar.about')}</span></button>
         <button class="tool" @click=${actions.showShortcuts}>${icon('help')}<span>${t('shortcuts.title')}</span></button>
+        ${state.account
+          ? html`<button
+              class="tool account-tool ${state.account.status === 'idle' && state.account.pending === 0 ? '' : `sync-${state.account.pending > 0 && state.account.status === 'idle' ? 'pending' : state.account.status}`}"
+              title=${t('account.title')}
+              @click=${actions.showAccount}
+            >
+              ${icon('account')}<span>${state.account.username}</span>
+            </button>`
+          : ''}
       </div>
     </header>
   `;

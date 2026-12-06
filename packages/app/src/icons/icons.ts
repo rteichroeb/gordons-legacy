@@ -10,7 +10,7 @@ export type IconName =
   | 'temperature' | 'calculator' | 'language' | 'units' | 'pressure' | 'velocity'
   | 'database' | 'search' | 'undo' | 'redo' | 'reopen'
   | 'energy' | 'recoil' | 'sound' | 'cold' | 'hot'
-  | 'charge' | 'notes' | 'target';
+  | 'charge' | 'notes' | 'target' | 'account';
 
 /** Inner markup of each icon (no <svg> wrapper). Dots use `fill="currentColor"` and no stroke. */
 export const ICONS: Record<IconName, SVGTemplateResult> = {
@@ -81,6 +81,7 @@ export const ICONS: Record<IconName, SVGTemplateResult> = {
   notes: svg`<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/>`,
   // A target with three hits.
   target: svg`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="11" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="13.6" cy="12.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.8" cy="14" r="1.1" fill="currentColor" stroke="none"/>`,
+  account: svg`<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>`,
   hot: svg`<circle cx="15" cy="8" r="3"/><path d="M15 2.5V3.5M20.5 8h1M19 4l-.7.7M11 4l.7.7"/><path d="M2.5 19.5c3-3 6-3 9 0s6 2.5 10-1"/><path d="M2.5 15.5c2-1.5 4-1.5 6 0"/>`,
 };
 

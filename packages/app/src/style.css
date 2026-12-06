@@ -2962,3 +2962,40 @@ dialog.cartridge-designer {
     grid-column: span 2;
   }
 }
+
+/* Fork (Ryland): the account button. A dot says when not everything is saved to the server: amber while
+   changes wait (offline, or about to be sent), red when the session ended or the server refused. */
+.account-tool {
+  position: relative;
+}
+.account-tool[class*='sync-']::after {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  right: 0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--warn-border);
+}
+.account-tool.sync-syncing::after {
+  background: var(--accent);
+}
+.account-tool.sync-signedOut::after,
+.account-tool.sync-failed::after {
+  background: var(--error-fg);
+}
+.account-dialog {
+  max-width: 26rem;
+}
+.account-password label {
+  display: block;
+  margin: 0.6rem 0;
+  text-align: start;
+}
+.account-password input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+}
