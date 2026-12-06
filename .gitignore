@@ -10,3 +10,6 @@ tsconfig.tsbuildinfo
 
 # Makers' published load tables kept for private comparison only (licensing); never committed.
 loads/ryland/private/
+
+# Fork (Ryland): his home server deployment (addresses, hostnames, users); kept off the public fork.
+ryland-server/
