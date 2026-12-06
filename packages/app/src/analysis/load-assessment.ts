@@ -1,6 +1,7 @@
 import type { Engine, Simulation } from '@gordons-legacy/engine';
 import { standardMaxPressures, type Load } from '@gordons-legacy/formats';
 import { pressureEvidence, type PressureEvidence } from './pressure-evidence.ts';
+import { abovePublishedMaximum } from './published-maximum.ts';
 import { vary } from './sensitivity.ts';
 import { speedRegime } from './speed-of-sound.ts';
 import { INCOMPLETE_BURN, temperatureRange, withinSpan, type TemperatureSpan, type TemperatureState } from './temperature-range.ts';
@@ -25,6 +26,11 @@ export type AssessmentLevel = ConcernLevel | 'none';
 export type FindingCode =
   /** The peak pressure is above a maximum (the load's, CIP's or SAAMI's). */
   | 'aboveLimit'
+  /**
+   * The charge is above the maker's published maximum the user entered: whatever the simulation says,
+   * the load is outside the published data.
+   */
+  | 'abovePublishedMaximum'
   /**
    * At or above `NEAR_LIMIT_SHARE` of the lowest maximum. A display-proximity trigger only: the
    * simulation's error against measured pressures has been seen beyond 20 % (docs/model/validation.md),
@@ -91,6 +97,8 @@ export interface Finding {
   pressure?: number;
   /** Case fill, 0 to 1.2. */
   fill?: number;
+  /** For `abovePublishedMaximum`, the charge and the maker's maximum, kg. */
+  charge?: { mass: number; publishedMaximum: number };
   /** Fraction of the charge burnt at the muzzle, 0 to 1. */
   burnt?: number;
   /** Powder temperature concerned, K. */
@@ -168,6 +176,9 @@ export function assessLoad(load: Load, shot: Simulation, engine: Engine): Assess
   const findings: Finding[] = [];
   const peak = shot.maxPressure;
 
+  if (abovePublishedMaximum(load.charge.mass, load)) {
+    findings.push({ code: 'abovePublishedMaximum', level: 'danger', charge: { mass: load.charge.mass, publishedMaximum: load.charge.publishedMaximum! } });
+  }
   const exceeded = limits.filter((limit) => peak > limit.pressure);
   for (const limit of exceeded) findings.push({ code: 'aboveLimit', level: 'danger', limit, pressure: peak });
   if (exceeded.length === 0) {

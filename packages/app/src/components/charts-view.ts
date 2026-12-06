@@ -6,7 +6,7 @@ import { element } from '../dom.ts';
 import { displayUnit } from '../units/units.ts';
 import type { UiContext } from './context.ts';
 import { limitName } from './gauges.ts';
-import { ladderOpacity, type LadderShot } from './ladder-view.ts';
+import { rungOpacity, selectedRung, type LadderShot, type RungSelection } from './ladder-view.ts';
 
 export type ChartAxis = 'travel' | 'time';
 
@@ -47,17 +47,33 @@ export function renderAxisSwitch(current: ChartAxis, onAxis: (axis: ChartAxis) =
   ]);
 }
 
-export function renderCharts(shot: Simulation, ladder: LadderShot[], axis: ChartAxis, context: UiContext, load: Load): Element[] {
+/**
+ * The pressure and velocity charts of `shot`: the load's own, or the selected ladder rung's (see
+ * `shownSimulation`). It is drawn in full with its peak and the hover readout, and the ladder's other
+ * rungs faintly behind it, each clickable to bring it forward.
+ */
+export function renderCharts(shot: Simulation, ladder: LadderShot[], axis: ChartAxis, context: UiContext, load: Load, rung: RungSelection): Element[] {
   const { t, quantity, number } = context;
+  const selected = selectedRung(ladder, rung.mass);
   const { curve } = shot;
   const xUnit = displayUnit(axis === 'travel' ? 'length' : 'time', context.units);
   const xOf = (simulation: Simulation) =>
     Float64Array.from(axis === 'travel' ? simulation.curve.travel : simulation.curve.time, xUnit.fromSi);
   const x = xOf(shot);
-  // The ladder's reduced charges, behind the load's own curve.
-  const reduced = ladder.slice(1).flatMap((entry, index) =>
-    entry.result.ok ? [{ simulation: entry.result.simulation, opacity: ladderOpacity(index + 1, ladder.length) }] : [],
+  // The ladder's other charges, behind the selected one.
+  const reduced = ladder.flatMap((entry, index) =>
+    index !== selected && entry.result.ok
+      ? [{
+        simulation: entry.result.simulation,
+        opacity: rungOpacity(index, selected, ladder.length),
+        onSelect: () => rung.onSelect(entry.mass),
+        name: t('results.showRung', { charge: quantity(entry.mass, 'chargeMass') }),
+      }]
+      : [],
   );
+  // With a ladder, the pressure curve in front is named by its charge, at its end. Not the velocity
+  // curve: its end carries the muzzle velocity's label.
+  const label = ladder.length > 1 ? quantity(ladder[selected]!.mass, 'chargeMass') : undefined;
   const xLabel = `${axis === 'travel' ? t('results.travelAxis') : t('results.timeAxis')} (${xUnit.symbol})`;
   const pressureUnit = displayUnit('pressure', context.units);
   const velocityUnit = displayUnit('velocity', context.units);
@@ -86,10 +102,13 @@ export function renderCharts(shot: Simulation, ladder: LadderShot[], axis: Chart
     describePeak: (value, at) => t('results.chartPeak', { value: `${value} ${pressureUnit.symbol}`, at: `${at} ${xUnit.symbol}` }),
     events,
     burn,
-    others: reduced.map(({ simulation, opacity }) => ({
+    ...(label === undefined ? {} : { label }),
+    others: reduced.map(({ simulation, opacity, onSelect, name }) => ({
       x: xOf(simulation),
       y: Float64Array.from(simulation.curve.pressure, pressureUnit.fromSi),
       opacity,
+      onSelect,
+      name,
     })),
   });
   const velocity = new LineChart({
@@ -106,10 +125,12 @@ export function renderCharts(shot: Simulation, ladder: LadderShot[], axis: Chart
     describePeak: (value, at) => t('results.chartPeak', { value: `${value} ${velocityUnit.symbol}`, at: `${at} ${xUnit.symbol}` }),
     events,
     burn,
-    others: reduced.map(({ simulation, opacity }) => ({
+    others: reduced.map(({ simulation, opacity, onSelect, name }) => ({
       x: xOf(simulation),
       y: Float64Array.from(simulation.curve.velocity, velocityUnit.fromSi),
       opacity,
+      onSelect,
+      name,
     })),
   });
 

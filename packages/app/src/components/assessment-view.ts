@@ -59,6 +59,7 @@ export function findingMessage(finding: Finding, context: UiContext): string {
     ...(limit ? { limit: `${limitName(limit, context)} ${quantity(limit.pressure, 'pressure')}` } : {}),
     ...(limit && finding.pressure !== undefined ? { percent: number((finding.pressure / limit.pressure) * 100, 0) } : {}),
     ...(finding.fill === undefined ? {} : { fill: number(finding.fill * 100, 0) }),
+    ...(finding.charge === undefined ? {} : { charge: quantity(finding.charge.mass, 'chargeMass'), maximum: quantity(finding.charge.publishedMaximum, 'chargeMass') }),
     ...(finding.burnt === undefined ? {} : { burnt: number(finding.burnt * 100, 0) }),
     ...(finding.velocity === undefined ? {} : { velocity: quantity(finding.velocity, 'velocity') }),
     ...(finding.temperature === undefined ? {} : { temperature: quantity(finding.temperature, 'temperature', 0) }),

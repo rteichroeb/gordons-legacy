@@ -23,9 +23,10 @@ export interface LineChartOptions {
   events?: { x: number; label: string }[];
   /**
    * Other curves, drawn behind the main one: in the main colour at a lower opacity (faint, thinner),
-   * or in their own colour (another load, same width).
+   * or in their own colour (another load, same width). With `onSelect`, a click on or near the curve
+   * calls it (a ladder's rungs: the clicked one comes forward); `name` then says what it brings forward.
    */
-  others?: { x: ArrayLike<number>; y: ArrayLike<number>; opacity?: number; color?: string; label?: string }[];
+  others?: { x: ArrayLike<number>; y: ArrayLike<number>; opacity?: number; color?: string; label?: string; onSelect?: () => void; name?: string }[];
   /** Written at the end of the curve: what tells curves apart when their colours can't be. */
   label?: string;
   /** Where the powder burns, in x units: drawn as a low line of flames along the bottom (issue #27). */
@@ -104,6 +105,14 @@ export class LineChart {
       );
     }
     this.element.append(svg('path', { d: this.linePath(options.x, options.y), class: 'series', stroke: options.color }));
+    // Thin curves are hard to hit: a wide transparent copy of each selectable one takes the click.
+    for (const series of options.others ?? []) {
+      if (!series.onSelect) continue;
+      const hit = svg('path', { d: this.linePath(series.x, series.y), class: 'series-hit' });
+      if (series.name) hit.append(svg('title', {}, series.name));
+      hit.addEventListener('click', series.onSelect);
+      this.element.append(hit);
+    }
     this.drawSeriesLabels();
     this.drawMarkers();
 

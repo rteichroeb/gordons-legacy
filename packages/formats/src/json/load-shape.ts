@@ -201,7 +201,7 @@ const propellant = {
   unmapped,
 } satisfies ShapeOf<Propellant>;
 
-const charge = { mass: 'positive', temperature: 'positive' } satisfies ShapeOf<Charge>;
+const charge = { mass: 'positive', temperature: 'positive', publishedMaximum: { optional: 'positive' } } satisfies ShapeOf<Charge>;
 
 const ladder = { steps: { integerBetween: [2, MAXIMUM_LADDER_STEPS] }, massStep: 'positive' } satisfies ShapeOf<Ladder>;
 

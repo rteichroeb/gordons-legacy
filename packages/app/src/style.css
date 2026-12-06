@@ -392,6 +392,15 @@ code {
   stroke-width: 1.25;
 }
 
+/* A ladder rung's click target in the charts: wide, invisible, over its thin curve. */
+.line-chart .series-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
@@ -412,6 +421,30 @@ code {
 .chart-legend .main {
   color: var(--fg);
   font-weight: 600;
+}
+
+/* A ladder charge, as a button: it brings its rung forward in the charts. */
+button.rung {
+  height: auto;
+  gap: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+  white-space: nowrap;
+}
+
+button.rung:hover {
+  border-color: var(--rule);
+}
+
+/* Pressed: the app's pressed style (accent), which comes later in this file, plus weight. */
+button.rung[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.ladder tr.selected td {
+  background: var(--grid);
 }
 
 .chart-legend .swatch {
@@ -993,6 +1026,17 @@ dialog.new-load-dialog {
   font-variant-numeric: tabular-nums;
 }
 
+/* A setting that is on or off (the charge's ladder): a plain checkbox, not a text box. */
+.property-table input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
 .property-table input[readonly] {
   background: transparent;
   border-color: transparent;
@@ -1124,8 +1168,9 @@ dialog.new-load-dialog {
     text-decoration: none;
   }
 
-  /* Text values in full: an input would clip a long name. */
-  .property-table input[type='text']:has(+ .print-value) {
+  /* Text values in full: an input would clip a long name. A checkbox prints as its mark. */
+  .property-table input[type='text']:has(+ .print-value),
+  .property-table input[type='checkbox']:has(+ .print-value) {
     display: none;
   }
 

@@ -38,6 +38,7 @@ export class LoadEditor extends LitElement {
     review: { state: true },
     designing: { state: true },
     axis: { state: true },
+    rungMass: { state: true },
     assistant: { state: true },
   };
 
@@ -64,6 +65,8 @@ export class LoadEditor extends LitElement {
   /** The engine the shown review was computed with, so that changing the engine asks for a new one. */
   private reviewedEngine: string | undefined;
   declare axis: ChartAxis;
+  /** The ladder charge the charts show in full, kg; undefined for the load's own charge. */
+  declare rungMass: number | undefined;
   /** The assistant open, if any. */
   declare assistant: 'boreArea' | undefined;
 
@@ -168,7 +171,11 @@ export class LoadEditor extends LitElement {
           <gl-document-heading .name=${this.documentName ?? this.load.title} .documentId=${this.documentId}
             .context=${this.context}></gl-document-heading>
           ${result.ok
-            ? renderResults(this.load, result.simulation, review, stale, this.context, this.axis, (axis) => (this.axis = axis), !stale && this.review?.failed === true)
+            ? renderResults(this.load, result.simulation, review, stale, this.context, {
+                axis: this.axis,
+                onAxis: (axis) => (this.axis = axis),
+                rung: { mass: this.rungMass, onSelect: (mass) => (this.rungMass = mass) },
+              }, !stale && this.review?.failed === true)
             : html`${cartridgeDrawing(this.load, undefined, this.context)}${renderProblems(problems, this.context)}`}
           ${result.ok && this.components
             ? html`<gl-charge-synthesis .load=${this.load} .entries=${this.componentEntries} .context=${this.context}></gl-charge-synthesis>`

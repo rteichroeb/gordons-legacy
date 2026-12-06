@@ -10,7 +10,7 @@ import type { UiContext } from './context.ts';
 import { renderTable } from './curve-table.ts';
 import { renderDetails, renderFitNotice } from './figures-view.ts';
 import { keyFigures } from './key-figures.ts';
-import { renderLadder, renderLegend, simulateLadder } from './ladder-view.ts';
+import { renderLadder, renderLegend, shownSimulation, simulateLadder, type RungSelection } from './ladder-view.ts';
 import { renderMeasurements } from './measurements-view.ts';
 import { renderObtNodes } from './obt-view.ts';
 import { renderSensitivity } from './sensitivity-view.ts';
@@ -33,11 +33,12 @@ export function renderResults(
   review: Review | undefined,
   stale: boolean,
   context: UiContext,
-  axis: ChartAxis,
-  onAxis: (axis: ChartAxis) => void,
+  /** The charts' x axis, and the ladder rung they show in full; the editor keeps both. */
+  view: { axis: ChartAxis; onAxis: (axis: ChartAxis) => void; rung: RungSelection },
   /** The review of this load could not be computed: say so instead of "reviewing". */
   reviewFailed = false,
 ): HTMLElement {
+  const { axis, onAxis, rung } = view;
   const { t } = context;
   const container = element('section', { class: 'simulation' });
   const fit = load.propellant.calibration;
@@ -58,11 +59,13 @@ export function renderResults(
       )),
     );
   }
+  // The key figures above stay the load's own; the charts and the curve table follow the ladder rung chosen.
   const ladder = simulateLadder(load, context.engine);
-  container.append(renderAxisSwitch(axis, onAxis, context), ...renderCharts(shot, ladder, axis, context, load));
-  if (ladder.length > 1) container.append(renderLegend(ladder, context));
-  container.append(renderTable(shot, context));
-  if (ladder.length > 1) container.append(renderLadder(load, ladder, context));
+  const shown = shownSimulation(ladder, rung, shot);
+  container.append(renderAxisSwitch(axis, onAxis, context), ...renderCharts(shown, ladder, axis, context, load, rung));
+  if (ladder.length > 1) container.append(renderLegend(ladder, rung, context));
+  container.append(renderTable(shown, context));
+  if (ladder.length > 1) container.append(renderLadder(load, ladder, rung, context));
   if (review) {
     container.append(renderTemperatures(load, review.temperatures, context));
     const sensitivity = renderSensitivity(load, review.sensitivities, context);

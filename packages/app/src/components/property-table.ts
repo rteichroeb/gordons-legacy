@@ -107,6 +107,20 @@ export class PropertyTable extends LitElement {
         </tr>
       `;
     }
+    if (field.type === 'toggle') {
+      const on = field.get(this.load);
+      return html`
+        <tr>
+          <th title=${field.help ? t(field.help) : nothing}>
+            <label for=${id}>${t(field.label)}</label>${field.help ? html`<span class="help-mark" aria-hidden="true"> ?</span>` : nothing}
+          </th>
+          <td colspan="2">
+            <input id=${id} type="checkbox" .checked=${on} @change=${(event: Event) => this.emit(field.set(this.load, (event.target as HTMLInputElement).checked))} />
+            <span class="print-value">${on ? '✓' : '–'}</span>
+          </td>
+        </tr>
+      `;
+    }
     if (field.type === 'text') {
       return html`
         <tr>

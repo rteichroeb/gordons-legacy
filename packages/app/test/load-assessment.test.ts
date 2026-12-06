@@ -30,6 +30,18 @@ describe('pressure', () => {
     expect(assessment.findings[0]).toMatchObject({ code: 'aboveLimit', limit: { source: 'CIP', pressure: 3900 * units.BAR } });
   });
 
+  /**
+   * The maker's published maximum the user typed is the line the simulation must not talk anyone over:
+   * a charge above it is a danger whatever its simulated pressure. Equal to it, by a hair, is not.
+   */
+  test("a charge above the maker's published maximum is a danger, even at a low simulated pressure", () => {
+    const grain = 6.479891e-5;
+    const above = { ...blackout, charge: { ...blackout.charge, publishedMaximum: blackout.charge.mass - 0.1 * grain } };
+    expect(assess(above).findings[0]).toMatchObject({ code: 'abovePublishedMaximum', level: 'danger' });
+    const equal = { ...blackout, charge: { ...blackout.charge, publishedMaximum: blackout.charge.mass - 0.001 * grain } };
+    expect(codes(equal)).not.toContain('abovePublishedMaximum');
+  });
+
   test('a SAAMI maximum below the CIP one is checked too', () => {
     const load = { ...blackout, cartridge: { ...blackout.cartridge, standardMaxPressures: { saami: 3792 * units.BAR } } };
     expect(pressureLimits(load).map((limit) => limit.source)).toEqual(['SAAMI', 'CIP']);

@@ -27,6 +27,14 @@ describe('saving and reading back', () => {
     expect(result.ok && result.value).toEqual(load);
   });
 
+  test("the maker's published maximum charge the user entered is kept; a negative one is refused", () => {
+    const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
+    const withMaximum: Load = { ...load, charge: { ...load.charge, publishedMaximum: load.charge.mass * 1.05 } };
+    const result = parseLoad(serializeLoad(withMaximum));
+    expect(result.ok && result.value.charge.publishedMaximum).toBe(load.charge.mass * 1.05);
+    expect(parseLoad(savedLoadWith((document) => (document.charge.publishedMaximum = -1))).ok).toBe(false);
+  });
+
   test('a powder fitted to a measured velocity keeps its fit record', () => {
     const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
     const fitted: Load = {

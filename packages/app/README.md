@@ -46,7 +46,7 @@ src/
     figures-view.ts       secondary results, the fitted-powder notice
     charts-view.ts        pressure and velocity charts, axis switch, hover readout
     curve-table.ts        the curve as a table
-    ladder-view.ts        the ladder: simulations, legend, table
+    ladder-view.ts        the ladder: simulations, legend, table, the rung shown in full
     problems-view.ts      why a load can't be simulated
     measurements-view.ts  chronograph measurements beside the simulated velocities; calibration
     obt-view.ts           OBT nodes near the load and the charge for each

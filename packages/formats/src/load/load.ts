@@ -57,6 +57,11 @@ export interface Charge {
   mass: number;
   /** Powder temperature at firing, K. GRT `pt` (°C). */
   temperature: number;
+  /**
+   * The powder or bullet maker's published maximum charge for this combination, kg, as the user read it
+   * in the maker's data; not in GRT. The app flags any charge above it: the simulation is not load data.
+   */
+  publishedMaximum?: number;
 }
 
 /**

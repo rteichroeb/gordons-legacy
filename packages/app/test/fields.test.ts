@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { importGrtLoad, parseLoad, serializeLoad, seatingDepth, type Load } from '@gordons-legacy/formats';
+import { importGrtLoad, ladderChargeMasses, parseLoad, serializeLoad, seatingDepth, type Load } from '@gordons-legacy/formats';
 import { expect, test } from 'vitest';
-import { FIELD_GROUPS, type ChoiceField, type NumberField } from '../src/editor/fields.ts';
+import { FIELD_GROUPS, type ChoiceField, type NumberField, type ToggleField } from '../src/editor/fields.ts';
 
 const load: Load = (() => {
   const result = importGrtLoad(
@@ -50,11 +50,37 @@ test('a boat-tail gets editable tail dimensions; back to flat, it loses them', (
   expect(base.set(boattail, 'flat').projectile.base).toEqual({ shape: 'flat' });
 });
 
-test('either ladder field alone makes a ladder, the other taking a default', () => {
-  const noLadder: Load = { ...load };
+const GRAIN = 6.479891e-5;
+const fields = FIELD_GROUPS.flatMap((group) => group.fields);
+const ladderToggle = fields.find((field): field is ToggleField => field.type === 'toggle' && field.label === 'field.ladder')!;
+const fieldNamed = (label: string) => numberFields.find((field) => field.label === label)!;
+
+/**
+ * The ladder is planned as a reloader plans one: a start charge, an interval and a number of charges.
+ * The load keeps GRT's form, its own charge the top of the ladder, stepping down.
+ */
+test('the ladder toggle turns a ladder on below the charge, and off again', () => {
+  const noLadder: Load = { ...load, charge: { ...load.charge, mass: 40 * GRAIN } };
   delete (noLadder as { ladder?: unknown }).ladder;
-  const charges = numberFields.find((field) => field.label === 'field.ladderSteps')!;
-  const step = numberFields.find((field) => field.label === 'field.ladderStep')!;
-  expect(charges.set(noLadder, 4).ladder).toEqual({ steps: 4, massStep: noLadder.charge.mass * 0.01 });
-  expect(step.set(noLadder, 0.00002).ladder).toEqual({ steps: 5, massStep: 0.00002 });
+  expect(ladderToggle.get(noLadder)).toBe(false);
+  const on = ladderToggle.set(noLadder, true);
+  // Switching it on never raises the charge: it is the top of a 5-charge ladder, 1 % apart.
+  expect(on.charge.mass).toBeCloseTo(40 * GRAIN, 12);
+  expect(on.ladder).toEqual({ steps: 5, massStep: expect.closeTo(0.4 * GRAIN, 12) });
+  expect(fieldNamed('field.ladderStart').get(on)! / GRAIN).toBeCloseTo(38.4, 9);
+  expect(ladderToggle.set(on, false).ladder).toBeUndefined();
+});
+
+test('the start charge stays put when the interval or the number of charges changes; the top follows', () => {
+  const ladder = ladderToggle.set(load, true);
+  const start = fieldNamed('field.ladderStart');
+  const fromStart = start.set(ladder, 38.0 * GRAIN);
+  const stepped = fieldNamed('field.ladderStep').set(fromStart, 0.3 * GRAIN);
+  const counted = fieldNamed('field.ladderSteps').set(stepped, 6);
+  expect(start.get(counted)! / GRAIN).toBeCloseTo(38.0, 9);
+  expect(counted.charge.mass / GRAIN).toBeCloseTo(39.5, 9);
+  expect(ladderChargeMasses(counted).map((mass) => Number((mass / GRAIN).toFixed(2)))).toEqual([39.5, 39.2, 38.9, 38.6, 38.3, 38.0]);
+  // GRT's limits: 2 to 10 charges.
+  expect(fieldNamed('field.ladderSteps').set(counted, 1).ladder!.steps).toBe(2);
+  expect(fieldNamed('field.ladderSteps').set(counted, 25).ladder!.steps).toBe(10);
 });

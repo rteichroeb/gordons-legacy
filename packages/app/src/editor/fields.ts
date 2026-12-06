@@ -1,4 +1,4 @@
-import { seatingDepth, standardMaxPressures, type Load, type ProjectileBase, type StandardMaxPressures } from '@gordons-legacy/formats';
+import { MAXIMUM_LADDER_STEPS, seatingDepth, standardMaxPressures, type Load, type ProjectileBase, type StandardMaxPressures } from '@gordons-legacy/formats';
 import { combustionChamber, guidedSeatingDepth, travelToMuzzle } from '@gordons-legacy/engine';
 import type { MessageKey } from '../i18n/i18n.ts';
 import type { QuantityKind } from '../units/units.ts';
@@ -61,7 +61,16 @@ export interface DerivedField {
   visible?: (load: Load) => boolean;
 }
 
-export type Field = NumberField | TextField | ChoiceField | DerivedField;
+/** A setting that is on or off, shown as a checkbox (the charge's ladder). */
+export interface ToggleField {
+  type: 'toggle';
+  label: MessageKey;
+  help?: MessageKey;
+  get: (load: Load) => boolean;
+  set: (load: Load, on: boolean) => Load;
+}
+
+export type Field = NumberField | TextField | ChoiceField | DerivedField | ToggleField;
 
 export interface FieldGroup {
   title: MessageKey;
@@ -266,24 +275,71 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     title: 'group.charge',
-    summary: (load, { quantity }) => folded(quantity(load.charge.mass, 'chargeMass'), quantity(load.charge.temperature, 'temperature')),
+    summary: (load, { t, quantity }) =>
+      folded(
+        load.ladder === undefined
+          ? quantity(load.charge.mass, 'chargeMass')
+          : t('group.ladderSummary', {
+            from: quantity(ladderStart(load), 'chargeMass'),
+            to: quantity(load.charge.mass, 'chargeMass'),
+            count: String(load.ladder.steps),
+          }),
+        quantity(load.charge.temperature, 'temperature'),
+      ),
     fields: [
-      partNumber('charge', 'mass', { label: 'field.chargeMass', kind: 'chargeMass', positive: true }),
-      partNumber('charge', 'temperature', { label: 'field.temperature', kind: 'temperature', positive: true }),
+      partNumber('charge', 'mass', { label: 'field.chargeMass', kind: 'chargeMass', positive: true, visible: (l) => l.ladder === undefined }),
+      // A ladder replaces the single charge by a start, an interval and a number of charges, as a reloader
+      // plans one. The file keeps GRT's form (the top charge, stepping down), so the start is derived.
+      {
+        type: 'toggle',
+        label: 'field.ladder',
+        help: 'help.ladder',
+        get: (l) => l.ladder !== undefined,
+        // Turned on, the charge stays the top of the ladder: switching it on never raises the load's charge.
+        set: (l, on) => (on ? withLadder(l, l.charge.mass - (DEFAULT_LADDER_CHARGES - 1) * l.charge.mass * DEFAULT_LADDER_STEP, l.charge.mass * DEFAULT_LADDER_STEP, DEFAULT_LADDER_CHARGES) : withoutLadder(l)),
+      },
       number({
-        label: 'field.ladderSteps',
-        kind: 'plain',
-        decimals: 0,
-        get: (l) => l.ladder?.steps ?? 1,
-        // Without a ladder yet, the step defaults to 1 % of the charge, so that this field alone makes one.
-        set: (l, v) => withLadder(l, Math.round(v), l.ladder?.massStep ?? l.charge.mass * DEFAULT_LADDER_STEP),
+        label: 'field.ladderStart',
+        help: 'help.ladderStart',
+        kind: 'chargeMass',
+        positive: true,
+        visible: hasLadder,
+        get: ladderStart,
+        set: (l, v) => withLadder(l, v, l.ladder!.massStep, l.ladder!.steps),
       }),
       number({
         label: 'field.ladderStep',
         kind: 'chargeMass',
-        get: (l) => l.ladder?.massStep ?? 0,
-        set: (l, v) => withLadder(l, l.ladder?.steps ?? DEFAULT_LADDER_CHARGES, v),
+        positive: true,
+        visible: hasLadder,
+        get: (l) => l.ladder?.massStep,
+        set: (l, v) => withLadder(l, ladderStart(l), v, l.ladder!.steps),
       }),
+      number({
+        label: 'field.ladderSteps',
+        help: 'help.ladderSteps',
+        kind: 'plain',
+        decimals: 0,
+        positive: true,
+        visible: hasLadder,
+        get: (l) => l.ladder?.steps,
+        set: (l, v) => withLadder(l, ladderStart(l), l.ladder!.massStep, v),
+      }),
+      { type: 'derived', label: 'field.ladderTop', help: 'help.ladderTop', kind: 'chargeMass', get: (l) => l.charge.mass, visible: hasLadder },
+      number({
+        path: 'charge.publishedMaximum',
+        label: 'field.publishedMaximum',
+        help: 'help.publishedMaximum',
+        kind: 'chargeMass',
+        positive: true,
+        get: (l) => l.charge.publishedMaximum,
+        set: (l, v) => ({ ...l, charge: { ...l.charge, publishedMaximum: v } }),
+        clear: (l) => {
+          const { publishedMaximum: _dropped, ...charge } = l.charge;
+          return { ...l, charge };
+        },
+      }),
+      partNumber('charge', 'temperature', { label: 'field.temperature', kind: 'temperature', positive: true }),
     ],
   },
 ];
@@ -315,12 +371,29 @@ function withBurnModel(load: Load, change: Partial<Load['propellant']['burnModel
   return { ...load, propellant: { ...load.propellant, burnModel: { ...load.propellant.burnModel, ...change } } };
 }
 
-/** Defaults when one ladder field is set before the other: 5 charges, each 1 % of the charge apart. */
+/** A new ladder: 5 charges, each 1 % of the charge apart. */
 const DEFAULT_LADDER_CHARGES = 5;
 const DEFAULT_LADDER_STEP = 0.01;
 
-/** A ladder with fewer than two charges, or no step, is no ladder. */
-function withLadder(load: Load, steps: number, massStep: number): Load {
+function hasLadder(load: Load): boolean {
+  return load.ladder !== undefined;
+}
+
+/** The ladder's lowest charge, kg: the top charge less the steps between them. */
+function ladderStart(load: Load): number {
+  return load.ladder === undefined ? load.charge.mass : load.charge.mass - (load.ladder.steps - 1) * load.ladder.massStep;
+}
+
+/**
+ * The load with a ladder of `count` charges (2 to 10, as GRT) from `start` up by `step`, kg. The start
+ * stays where it is when the interval or the count changes; the top charge, the load's own, follows.
+ */
+function withLadder(load: Load, start: number, step: number, count: number): Load {
+  const steps = Math.min(MAXIMUM_LADDER_STEPS, Math.max(2, Math.round(count)));
+  return { ...load, charge: { ...load.charge, mass: start + (steps - 1) * step }, ladder: { steps, massStep: step } };
+}
+
+function withoutLadder(load: Load): Load {
   const { ladder: _removed, ...rest } = load;
-  return steps >= 2 && massStep > 0 ? { ...rest, ladder: { steps: Math.min(10, steps), massStep } } : rest;
+  return rest;
 }
