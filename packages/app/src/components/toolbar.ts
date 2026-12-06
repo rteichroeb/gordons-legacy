@@ -48,7 +48,7 @@ export interface ToolbarActions {
 }
 
 /** The files the Open button accepts: loads, components, pressure traces and chronograph exports. */
-const OPENED_FILES = '.grtload,.json,.propellant,.projectile,.grtrace,.csv';
+const OPENED_FILES = '.grtload,.json,.propellant,.projectile,.grtrace,.csv,.fit';
 
 /** The application's toolbar: full-height buttons in groups, icon above label (issue #1). */
 export function toolbar(state: ToolbarState, actions: ToolbarActions, context: UiContext) {

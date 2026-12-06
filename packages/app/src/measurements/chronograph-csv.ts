@@ -20,6 +20,11 @@ export interface ChronographCsv {
   suggestedColumn: number;
   /** The unit stated in the file, if any. */
   statedUnit?: VelocityUnit;
+  /**
+   * The file's layout was read, not guessed: a Garmin session file (garmin-fit.ts) says which values are
+   * velocities and in which unit.
+   */
+  exact?: boolean;
 }
 
 /** Plausible velocities in either unit: from slow subsonic loads (m/s) to fast rifle loads (ft/s). */

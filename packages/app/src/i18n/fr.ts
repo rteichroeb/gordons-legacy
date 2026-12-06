@@ -350,6 +350,7 @@ export const fr: Messages = {
   'measurements.measuredPeak': 'Pic mesuré',
   'chronograph.title': 'Mesures au chronographe',
   'chronograph.help': "Vérifiez la colonne et l'unité avant d'ajouter : la disposition du fichier est devinée.",
+  'chronograph.helpExact': "Vitesses telles que le chronographe les a enregistrées, en m/s : vérifiez la charge avant d'ajouter.",
   'chronograph.column': 'Colonne des vitesses',
   'chronograph.unit': 'Unité',
   'chronograph.chooseUnit': "Choisissez l'unité",

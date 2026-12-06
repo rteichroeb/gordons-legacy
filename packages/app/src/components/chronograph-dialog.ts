@@ -78,7 +78,7 @@ export class ChronographDialog extends LitElement {
     return html`
       <dialog class="chronograph-dialog" aria-labelledby="chronograph-title" @close=${() => this.dispatchEvent(new Event('close'))}>
         <h2 id="chronograph-title">${t('chronograph.title')}</h2>
-        <p class="note">${this.fileName} · ${t('chronograph.help')}</p>
+        <p class="note">${this.fileName} · ${t(this.csv?.exact ? 'chronograph.helpExact' : 'chronograph.help')}</p>
         ${csv
           ? html`<table class="property-table">
               <tbody>

@@ -350,6 +350,7 @@ export const de: Messages = {
   'measurements.measuredPeak': 'Gemessener Spitzendruck',
   'chronograph.title': 'Chronographenmessungen',
   'chronograph.help': 'Spalte und Einheit vor dem Hinzufügen prüfen: Der Aufbau der Datei wird geschätzt.',
+  'chronograph.helpExact': "Geschwindigkeiten so, wie der Chronograph sie aufgezeichnet hat, in m/s: Ladung vor dem Hinzufügen prüfen.",
   'chronograph.column': 'Geschwindigkeitsspalte',
   'chronograph.unit': 'Einheit',
   'chronograph.chooseUnit': 'Einheit wählen',

@@ -101,7 +101,8 @@ src/
                         (sync-payload.ts), cutting it into QR frames and back (qr-frames.ts), reading a QR
                         code from the camera (qr-decoder.ts)
   icons/icons.ts        original SVG icons
-  measurements/         statistics of measured shots; reading chronograph CSV exports
+  measurements/         statistics of measured shots; reading chronograph CSV exports and Garmin Xero
+                        session files (.fit)
   analysis/             pressure-evidence.ts: what the pressure study has seen of a powder model, shown in the
                         review (its table in data/pressure-evidence.json); review.ts, review-worker.ts, review-client.ts: the heavy analyses (review,
                         bench variations, temperature table) in a Web Worker;

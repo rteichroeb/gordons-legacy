@@ -19,6 +19,7 @@ import { REPOSITORY } from './about-dialog.ts';
 import './choice-dialog.ts';
 import './chronograph-dialog.ts';
 import { readChronographCsv, type ChronographCsv } from '../measurements/chronograph-csv.ts';
+import { garminSessionAsChronograph, readGarminFit } from '../measurements/garmin-fit.ts';
 import './compare-view.ts';
 import type { CalibratedLoad } from './measurements-view.ts';
 import './library-view.ts';
@@ -64,7 +65,7 @@ export class AppShell extends LitElement {
     converterOpen: { state: true },
     projectileChoice: { state: true },
     view: { state: true },
-    chronograph: { state: true },
+    chronographs: { state: true },
     editedFirearm: { state: true },
     batch: { state: true },
     syncOpen: { state: true },
@@ -87,8 +88,11 @@ export class AppShell extends LitElement {
   declare projectileChoice: { projectiles: Projectile[]; documentId: number } | undefined;
   /** What the main area shows: the active load's editor, the open loads compared, or the library. */
   declare view: 'editor' | 'compare' | 'library';
-  /** A chronograph export waiting for the user to confirm its column and unit. */
-  declare chronograph: { csv: ChronographCsv; fileName: string; documentId: number } | undefined;
+  /**
+   * Chronograph files waiting for the user to confirm their column, unit and charge, in the order chosen:
+   * a range day's strings come in together, and the dialog takes them one after the other.
+   */
+  declare chronographs: Array<{ csv: ChronographCsv; fileName: string; documentId: number }>;
   /** The gun being described, with the id of the entry it replaces when it is an edit (issue #24). */
   /** The gun in the gun dialog: its stored id and revision once it has been saved. */
   declare editedFirearm: { firearm: Firearm; id?: string; revision?: string } | undefined;
@@ -133,7 +137,7 @@ export class AppShell extends LitElement {
     this.converterOpen = false;
     this.projectileChoice = undefined;
     this.view = 'editor';
-    this.chronograph = undefined;
+    this.chronographs = [];
     this.editedFirearm = undefined;
     this.firearmPickerOpen = false;
     this.publishedGuns = undefined;
@@ -243,7 +247,8 @@ export class AppShell extends LitElement {
   /** Every dialog of the application: each shows itself when its state asks it to. */
   private renderDialogs() {
     const { t } = this.context;
-    const chronographLoad = this.documentById(this.chronograph?.documentId)?.load;
+    const chronograph = this.chronographs[0];
+    const chronographLoad = this.documentById(chronograph?.documentId)?.load;
     return html`
       <gl-about-dialog .open=${this.aboutOpen} .context=${this.context} @close=${this.closeAbout}></gl-about-dialog>
       <gl-choice-dialog
@@ -255,12 +260,12 @@ export class AppShell extends LitElement {
       ></gl-choice-dialog>
       ${chronographLoad
         ? html`<gl-chronograph-dialog
-            .csv=${this.chronograph?.csv}
-            .fileName=${this.chronograph?.fileName ?? ''}
+            .csv=${chronograph?.csv}
+            .fileName=${chronograph?.fileName ?? ''}
             .load=${chronographLoad}
             .context=${this.context}
             @measurements=${(event: CustomEvent<MeasurementSeries>) => this.addMeasurements(event.detail)}
-            @close=${() => (this.chronograph = undefined)}
+            @close=${() => (this.chronographs = this.chronographs.slice(1))}
           ></gl-chronograph-dialog>`
         : nothing}
       ${this.store.active === undefined
@@ -378,6 +383,16 @@ export class AppShell extends LitElement {
     const errors: string[] = [];
     const target = this.store.activeId;
     for (const file of files) {
+      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      // A Garmin chronograph's session file is binary: read as bytes, not text.
+      if (extension === '.fit') {
+        try {
+          errors.push(...this.openGarminSession(file.name, await file.arrayBuffer(), target));
+        } catch {
+          errors.push(this.context.t('documents.readFailed', { name: file.name }));
+        }
+        continue;
+      }
       let text: string;
       try {
         text = await file.text();
@@ -385,7 +400,6 @@ export class AppShell extends LitElement {
         errors.push(this.context.t('documents.readFailed', { name: file.name }));
         continue;
       }
-      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
       if (extension === '.propellant' || extension === '.projectile') {
         errors.push(...this.openComponent(extension, text, target));
         // Kept for later too, in the component library.
@@ -466,14 +480,23 @@ export class AppShell extends LitElement {
     if (!this.documentById(target)) return [this.context.t('components.noLoad')];
     const csv = readChronographCsv(text);
     if (!csv) return [this.context.t('chronograph.nothing', { file: fileName })];
-    this.chronograph = { csv, fileName, documentId: target! };
+    this.chronographs = [...this.chronographs, { csv, fileName, documentId: target! }];
+    return [];
+  }
+
+  /** Reads a Garmin Xero session file and asks the user to confirm it, as a CSV export; returns error messages. */
+  private openGarminSession(fileName: string, bytes: ArrayBuffer, target: number | undefined): string[] {
+    if (!this.documentById(target)) return [this.context.t('components.noLoad')];
+    const session = readGarminFit(bytes);
+    if (!session) return [this.context.t('chronograph.nothing', { file: fileName })];
+    this.chronographs = [...this.chronographs, { csv: garminSessionAsChronograph(session), fileName, documentId: target! }];
     return [];
   }
 
   private addMeasurements(series: MeasurementSeries): void {
-    const destination = this.documentById(this.chronograph?.documentId);
+    const destination = this.documentById(this.chronographs[0]?.documentId);
     if (destination) this.store.update(destination.id, { ...destination.load, measurements: [...destination.load.measurements, series] });
-    this.chronograph = undefined;
+    this.chronographs = this.chronographs.slice(1);
   }
 
   private chooseProjectile(index: number): void {

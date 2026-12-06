@@ -352,6 +352,7 @@ export const en = {
   'measurements.measuredPeak': 'Measured peak',
   'chronograph.title': 'Chronograph measurements',
   'chronograph.help': "Check the column and the unit before adding: the file's layout is guessed.",
+  'chronograph.helpExact': "Velocities as the chronograph recorded them, in m/s: check the charge before adding.",
   'chronograph.column': 'Velocity column',
   'chronograph.unit': 'Unit',
   'chronograph.chooseUnit': 'Choose the unit',

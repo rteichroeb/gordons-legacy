@@ -350,6 +350,7 @@ export const it: Messages = {
   'measurements.measuredPeak': 'Picco misurato',
   'chronograph.title': 'Misure al cronografo',
   'chronograph.help': "Controllate la colonna e l’unità prima di aggiungere le misure: la struttura del file viene ipotizzata e può essere errata.",
+  'chronograph.helpExact': "Velocità come le ha registrate il cronografo, in m/s: controllate la carica prima di aggiungere le misure.",
   'chronograph.column': 'Colonna delle velocità',
   'chronograph.unit': 'Unità',
   'chronograph.chooseUnit': "Scegliete l'unità",
