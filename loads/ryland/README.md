@@ -10,6 +10,7 @@ placeholders until measured. Replace them before trusting any comparison.
 | File | Rifle | Status |
 |---|---|---|
 | `bergara-hmr-pro-6.5-prc-143-eldx-h1000.json` | Bergara HMR Pro, 6.5 PRC, 26", 1:8", Lapua brass | capacity, COAL, primer and chrono reading not yet measured |
+| `fierce-fury-6.5cm-143-eldx-n555.json` | Fierce Fury, 6.5 CM, 20", N555, 143 ELD-X, Peterson N150 fired (51.1 gr H2O), 2.800" | twist 1:8" assumed; carries the 2026-12-05 Garmin ladder as measurements |
 
 Sweep a load over barrel lengths, optionally calibrated to a measured velocity at the file's own length:
 
@@ -55,3 +56,23 @@ node tools/ryland/fit-powder.ts loads/ryland/private/hodgdon-rows.json H4350 --e
 
 `tools/ryland/hodgdon-components.ts` maps Hodgdon's cartridge names and bullet abbreviations to the catalogue; a row
 without a confident match is skipped, never guessed.
+
+### Powders without published pressures (Vihtavuori)
+
+Vihtavuori prints no pressures, but sets its maximum loads by piezo measurement against the lower of the CIP and SAAMI
+limits (`tools/ryland/pressure-limit.ts`). `fit-velocity-limit.ts` fits a powder to published velocities plus that
+one fact: an uncompressed maximum (no C or F flag) should simulate within a band of the limit (`--band`, default
+0.90 to 1.00, an assumption). Run on Hodgdon's rows, it is the method check: their measured pressures are scored,
+never fitted.
+
+```sh
+pdftotext -layout Vihtavuori_Reloading_Guide_2026_FRA-web.pdf loads/ryland/private/raw/vihtavuori-guide-2026-fra.txt
+node tools/ryland/parse-vihtavuori.ts loads/ryland/private/raw/vihtavuori-guide-2026-fra.txt loads/ryland/private/vihtavuori-rows.json
+node tools/ryland/fit-velocity-limit.ts vihtavuori loads/ryland/private/vihtavuori-rows.json N555 --engine grt --params Ba,k,a0 \
+  --cartridges "6.5 Creedmoor,.260 Rem.,6.5 x 47 Lapua,6 mm Creedmoor,.243 Win.,.22 Creedmoor,6.5 - 284 Norma,.284 Win." \
+  --check loads/ryland/fierce-fury-6.5cm-143-eldx-n555.json
+node tools/ryland/fit-velocity-limit.ts hodgdon loads/ryland/private/hodgdon-rows.json H4350 --engine grt --params Ba,k,a0
+```
+
+`tools/ryland/vihtavuori-components.ts` maps the guide's cartridge headings and bullets to the catalogue on the same
+rule: a confident match or none. Results as of 2026-12-06 are in `docs/PROGRESS.md`; no fitted model is used in the app.

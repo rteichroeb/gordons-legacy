@@ -21,6 +21,7 @@ import { FOOT, GRAIN, INCH, PSI, ROOM_TEMPERATURE, cataloguePropellant } from '.
 import { bulletClass, type BulletClass } from './bullet-class.ts';
 import { hodgdonBullet, hodgdonCartridge } from './hodgdon-components.ts';
 import type { PublishedRow } from './parse-hodgdon.ts';
+import { nelderMead } from './nelder-mead.ts';
 
 type ParameterName = 'Ba' | 'k' | 'a0' | 'z1' | 'alpha' | 'psMono' | 'psJacketed';
 /** Initial pressures in Pa: GRT's manual says 250 bar for jacketed rifle bullets; solids are allowed up to 1,500 bar. */
@@ -112,35 +113,6 @@ function objective(values: number[]): number {
   }
   return sum;
 }
-function nelderMead(f: (x: number[]) => number, start: number[], scales: number[], iterations: number): number[] {
-  const n = start.length;
-  let simplex = [start, ...start.map((_, i) => start.map((v, j) => (i === j ? v + scales[j]! : v)))];
-  let values = simplex.map(f);
-  for (let it = 0; it < iterations; it++) {
-    const order = values.map((_, i) => i).sort((a, b) => values[a]! - values[b]!);
-    simplex = order.map((i) => simplex[i]!); values = order.map((i) => values[i]!);
-    const spread = Math.abs(values[n]! - values[0]!);
-    if (spread < 1e-7 * Math.max(1e-9, values[0]!)) break;
-    const centroid = Array.from({ length: n }, (_, j) => simplex.slice(0, n).reduce((s, p) => s + p[j]!, 0) / n);
-    const worst = simplex[n]!;
-    const reflect = centroid.map((c, j) => 2 * c - worst[j]!);
-    const fr = f(reflect);
-    if (fr < values[0]!) {
-      const expand = centroid.map((c, j) => 3 * c - 2 * worst[j]!);
-      const fe = f(expand);
-      [simplex[n], values[n]] = fe < fr ? [expand, fe] : [reflect, fr];
-    } else if (fr < values[n - 1]!) [simplex[n], values[n]] = [reflect, fr];
-    else {
-      const outside = fr < values[n]!;
-      const contract = centroid.map((c, j) => c + 0.5 * ((outside ? reflect[j]! : worst[j]!) - c));
-      const fc = f(contract);
-      if (fc < (outside ? fr : values[n]!)) [simplex[n], values[n]] = [contract, fc];
-      else for (let i = 1; i <= n; i++) { simplex[i] = simplex[0]!.map((b, j) => b + 0.5 * (simplex[i]![j]! - b)); values[i] = f(simplex[i]!); }
-    }
-  }
-  return simplex[values.indexOf(Math.min(...values))]!;
-}
-
 function report(label: string, values: number[]): void {
   const stats = { train: { v: [] as number[], p: [] as number[] }, test: { v: [] as number[], p: [] as number[] } };
   const byClass: Record<BulletClass, number[]> = { jacketed: [], monolithic: [] };
@@ -172,6 +144,6 @@ const t0 = Date.now();
 report('Catalogue model', start);
 console.log(`  (${((Date.now() - t0) / 1000).toFixed(1)} s for one pass)`);
 const scales = names.map((n, i) => n === 'Ba' ? start[i]! * 0.5 : n === 'alpha' ? -0.15 : n === 'psMono' ? 20e6 : n === 'psJacketed' ? 5e6 : (RANGES[n][1] - RANGES[n][0]) * 0.05);
-const fitted = nelderMead(objective, start, scales, 120);
+const fitted = nelderMead(objective, start, scales, 120).x;
 report('Fitted model', fitted);
 console.log(`\n${((Date.now() - t0) / 1000).toFixed(0)} s. Simulations against one maker's published rows; not load data.`);

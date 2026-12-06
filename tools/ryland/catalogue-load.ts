@@ -62,10 +62,19 @@ export interface LoadSpecification {
 }
 
 export function loadFromCatalogue(spec: LoadSpecification): Load {
-  const caliber = catalogueCaliber(spec.cartridge);
-  if (!caliber.rifling || !caliber.caseDimensions) throw new Error(`${spec.cartridge}: the definition has no rifling or case dimensions`);
+  return loadFromDefinitions({
+    ...spec, caliber: catalogueCaliber(spec.cartridge), projectile: catalogueProjectile(spec.bullet), propellant: cataloguePropellant(spec.powder),
+  });
+}
+
+/** The same load built from definitions already in hand (a matched catalogue bullet, a fitted powder). */
+export function loadFromDefinitions(spec: Omit<LoadSpecification, 'cartridge' | 'bullet' | 'powder'> & {
+  caliber: CaliberDefinition; projectile: Projectile; propellant: Propellant;
+}): Load {
+  const caliber = spec.caliber;
+  if (!caliber.rifling || !caliber.caseDimensions) throw new Error(`${caliber.name}: the definition has no rifling or case dimensions`);
   const capacity = spec.caseCapacity ?? caliber.typicalCaseCapacity;
-  if (capacity === undefined) throw new Error(`${spec.cartridge}: no case capacity given and none in the catalogue`);
+  if (capacity === undefined) throw new Error(`${caliber.name}: no case capacity given and none in the catalogue`);
   return {
     format: 'gordons-legacy.load',
     schemaVersion: 1,
@@ -90,8 +99,8 @@ export function loadFromCatalogue(spec: LoadSpecification): Load {
       ...(spec.gunMass === undefined ? {} : { gunMass: spec.gunMass }),
       gasLeaks: [],
     },
-    projectile: catalogueProjectile(spec.bullet),
-    propellant: cataloguePropellant(spec.powder),
+    projectile: spec.projectile,
+    propellant: spec.propellant,
     charge: { mass: spec.chargeMass, temperature: ROOM_TEMPERATURE },
     measurements: [],
     notes: [],

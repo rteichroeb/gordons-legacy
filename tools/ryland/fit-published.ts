@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import { grtTraditional, simulateResearch, type ResearchOptions, type Simulation } from '@gordons-legacy/engine';
 import type { Load, Propellant } from '@gordons-legacy/formats';
 import { FOOT, GRAIN, INCH, PSI, loadFromCatalogue } from './catalogue-load.ts';
+import { nelderMead } from './nelder-mead.ts';
 
 interface PublishedCharge { charge: number; velocity: number; pressure: number }
 interface PublishedLoad {
@@ -110,43 +111,6 @@ function objective(base: Load, names: ParameterName[], values: number[], publish
   return sum;
 }
 
-/** Nelder-Mead (Lagarias et al. coefficients), with a simplex scaled to each parameter's range. */
-function nelderMead(f: (x: number[]) => number, start: number[], scales: number[], iterations = 600): { x: number[]; value: number } {
-  const n = start.length;
-  let simplex = [start, ...start.map((_, i) => start.map((v, j) => (i === j ? v + scales[j]! : v)))];
-  let values = simplex.map(f);
-  for (let it = 0; it < iterations; it++) {
-    const order = values.map((_, i) => i).sort((a, b) => values[a]! - values[b]!);
-    simplex = order.map((i) => simplex[i]!);
-    values = order.map((i) => values[i]!);
-    if (values[0]! < 1e-10) break;
-    const centroid = Array.from({ length: n }, (_, j) => simplex.slice(0, n).reduce((s, p) => s + p[j]!, 0) / n);
-    const worst = simplex[n]!;
-    const reflect = centroid.map((c, j) => c + (c - worst[j]!));
-    const fr = f(reflect);
-    if (fr < values[0]!) {
-      const expand = centroid.map((c, j) => c + 2 * (c - worst[j]!));
-      const fe = f(expand);
-      [simplex[n], values[n]] = fe < fr ? [expand, fe] : [reflect, fr];
-    } else if (fr < values[n - 1]!) {
-      [simplex[n], values[n]] = [reflect, fr];
-    } else {
-      const outside = fr < values[n]!;
-      const contract = centroid.map((c, j) => c + (outside ? 0.5 : -0.5) * ((outside ? reflect[j]! : worst[j]!) - c));
-      const fc = f(contract);
-      if (fc < (outside ? fr : values[n]!)) [simplex[n], values[n]] = [contract, fc];
-      else {
-        for (let i = 1; i <= n; i++) {
-          simplex[i] = simplex[0]!.map((b, j) => b + 0.5 * (simplex[i]![j]! - b));
-          values[i] = f(simplex[i]!);
-        }
-      }
-    }
-  }
-  const best = values.indexOf(Math.min(...values));
-  return { x: simplex[best]!, value: values[best]! };
-}
-
 function report(label: string, load: Load, published: PublishedLoad): void {
   console.log(`  ${label}`);
   for (const [name, point] of [['start', published.start], ['maximum', published.maximum]] as const) {
@@ -186,7 +150,7 @@ for (const published of table.loads) {
 
   const start = names.map((n) => readParameter(base, n));
   const scales = names.map((n) => (RANGES[n][1] - RANGES[n][0]) * 0.05);
-  const fit = nelderMead((x) => objective(base, names, x, published), start, scales);
+  const fit = nelderMead((x) => objective(base, names, x, published), start, scales, 600);
   const fitted = withParameters(base, names, fit.x); // also sets engineChoice.alpha to the fitted value
   // Ba spans two decades, so its closeness to a bound is judged by ratio; the others by a share of their span.
   const atBound = names.filter((n, i) => {
