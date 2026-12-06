@@ -19,7 +19,7 @@ export interface ToolbarState {
   canReopen: boolean;
   /** How many loads are open (Compare needs two). */
   openLoads: number;
-  view: 'editor' | 'compare' | 'library';
+  view: 'editor' | 'compare' | 'library' | 'range';
   converterOpen: boolean;
   unitSystem: UnitSystem;
   language: Language;
@@ -36,7 +36,7 @@ export interface ToolbarActions {
   undo: () => void;
   redo: () => void;
   reopen: () => void;
-  toggleView: (view: 'compare' | 'library') => void;
+  toggleView: (view: 'compare' | 'library' | 'range') => void;
   setUnits: (system: UnitSystem) => void;
   customizeUnits: () => void;
   toggleConverter: () => void;
@@ -82,6 +82,9 @@ export function toolbar(state: ToolbarState, actions: ToolbarActions, context: U
         </button>
         <button class="tool" ?disabled=${state.openLoads < 2} aria-pressed=${pressed(state.view === 'compare')} @click=${() => actions.toggleView('compare')}>
           ${icon('compare')}<span>${t('toolbar.compare')}</span>
+        </button>
+        <button class="tool" ?disabled=${!state.hasActiveLoad} aria-pressed=${pressed(state.view === 'range')} @click=${() => actions.toggleView('range')}>
+          ${icon('target')}<span>${t('toolbar.range')}</span>
         </button>
       </div>
       <span class="spacer"></span>

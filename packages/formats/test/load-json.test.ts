@@ -35,6 +35,13 @@ describe('saving and reading back', () => {
     expect(parseLoad(savedLoadWith((document) => (document.charge.publishedMaximum = -1))).ok).toBe(false);
   });
 
+  test('a target group keeps the charge it was shot with', () => {
+    const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
+    const group = { title: 'Rung 1', distance: 91.44, hits: [{ x: 0, y: 0 }], note: '', chargeMass: load.charge.mass };
+    const result = parseLoad(serializeLoad({ ...load, shotGroups: [group] }));
+    expect(result.ok && result.value.shotGroups?.[0]?.chargeMass).toBe(load.charge.mass);
+  });
+
   test('a powder fitted to a measured velocity keeps its fit record', () => {
     const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
     const fitted: Load = {

@@ -22,6 +22,8 @@ export class ShotGroupDialog extends LitElement {
     context: { attribute: false },
     /** The group being edited, by index; -1 for a new group; undefined when closed. */
     groupIndex: { attribute: false },
+    /** For a new group: its title, the charge it was shot with and its distance, m (the range screen's rungs). */
+    preset: { attribute: false },
     group: { state: true },
     picture: { state: true },
     mode: { state: true },
@@ -35,6 +37,7 @@ export class ShotGroupDialog extends LitElement {
   declare load: Load;
   declare context: UiContext;
   declare groupIndex: number | undefined;
+  declare preset: { title: string; chargeMass: number; distance?: number } | undefined;
   declare group: ShotGroup;
   /** The photo, possibly new (not yet in the load's pictures). */
   declare picture: Picture | undefined;
@@ -57,6 +60,7 @@ export class ShotGroupDialog extends LitElement {
   constructor() {
     super();
     this.groupIndex = undefined;
+    this.preset = undefined;
     this.group = { title: '', distance: DEFAULT_DISTANCE, hits: [], note: '' };
     this.picture = undefined;
     this.mode = 'scale';
@@ -78,7 +82,13 @@ export class ShotGroupDialog extends LitElement {
     }
     if (changed.has('groupIndex') && this.groupIndex !== undefined) {
       const existing = this.load.shotGroups?.[this.groupIndex];
-      this.group = existing ?? { title: this.context.t('shotGroups.newTitle'), distance: DEFAULT_DISTANCE, hits: [], note: '' };
+      this.group = existing ?? {
+        title: this.preset?.title ?? this.context.t('shotGroups.newTitle'),
+        distance: this.preset?.distance ?? DEFAULT_DISTANCE,
+        hits: [],
+        note: '',
+        ...(this.preset ? { chargeMass: this.preset.chargeMass } : {}),
+      };
       this.picture = existing?.picture ? this.load.pictures[existing.picture.index] : undefined;
       this.mode = existing?.picture ? 'hits' : 'scale';
       this.scalePoints = [];

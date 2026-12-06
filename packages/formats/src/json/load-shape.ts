@@ -247,6 +247,7 @@ const shotGroup = {
   hits: { arrayOf: { object: { x: 'number', y: 'number' } }, atMost: MAXIMUM_SHOT_GROUP_HITS },
   picture: { optional: { object: { index: 'integer', metresPerPixel: 'positive' } } },
   note: 'string',
+  chargeMass: { optional: 'positive' },
 } satisfies ShapeOf<ShotGroup>;
 
 const importOrigin = {

@@ -47,6 +47,7 @@ src/
     charts-view.ts        pressure and velocity charts, axis switch, hover readout
     curve-table.ts        the curve as a table
     ladder-view.ts        the ladder: simulations, legend, table, the rung shown in full
+    range-view.ts         <gl-range-view>: the range screen, one card per charge, for a phone
     problems-view.ts      why a load can't be simulated
     measurements-view.ts  chronograph measurements beside the simulated velocities; calibration
     obt-view.ts           OBT nodes near the load and the charge for each
@@ -102,7 +103,7 @@ src/
                         code from the camera (qr-decoder.ts)
   icons/icons.ts        original SVG icons
   measurements/         statistics of measured shots; reading chronograph CSV exports and Garmin Xero
-                        session files (.fit)
+                        session files (.fit); a day at the range (range-session.ts)
   analysis/             pressure-evidence.ts: what the pressure study has seen of a powder model, shown in the
                         review (its table in data/pressure-evidence.json); review.ts, review-worker.ts, review-client.ts: the heavy analyses (review,
                         bench variations, temperature table) in a Web Worker;

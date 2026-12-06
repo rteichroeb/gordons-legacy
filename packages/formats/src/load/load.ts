@@ -49,6 +49,8 @@ export interface ShotGroup {
   /** The target's photo, by its index in the load's pictures, and its scale. */
   picture?: { index: number; metresPerPixel: number };
   note: string;
+  /** The charge the group was shot with, kg, when it belongs to one rung of a ladder at the range. */
+  chargeMass?: number;
 }
 
 /** The powder charge. */

@@ -937,6 +937,89 @@ dialog.new-load-dialog {
 
 .property-group h2,
 .notes-panel h2,
+/* The range screen (range-view.ts): one card per charge, for a phone held at the bench. */
+.range-view {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.75rem;
+}
+
+.range-view h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.range-load {
+  color: var(--muted);
+}
+
+.range-view .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.range-add-all {
+  width: 100%;
+  height: 3rem;
+  justify-content: center;
+  margin: 0.5rem 0;
+  box-sizing: border-box;
+}
+
+.range-rungs {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.range-rung {
+  border: 1px solid var(--rule);
+  padding: 0.75rem;
+}
+
+.range-rung.measured {
+  border-left: 4px solid var(--accent);
+}
+
+.range-rung h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
+}
+
+.range-rung h3 .severity {
+  font-size: 0.85rem;
+}
+
+.range-rung p {
+  margin: 0.25rem 0;
+}
+
+.range-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+/* Big enough for a thumb: a finger's target is about 44 px. */
+.range-actions > button,
+.range-actions > .button {
+  flex: 1;
+  height: 2.9rem;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
 .shot-groups-panel h2 {
   display: flex;
   align-items: center;
@@ -1600,6 +1683,30 @@ dialog.shot-group-dialog {
 .photo-choice {
   display: inline-flex;
   margin: 2rem;
+}
+
+/* On a phone: the photo over the controls, the dialog the whole screen, the buttons a thumb's size. */
+@media (max-width: 640px) {
+  dialog.shot-group-dialog {
+    box-sizing: border-box;
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0.75rem;
+  }
+
+  .shot-group-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo-choice {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 3rem;
+    margin: 0.5rem 0;
+  }
 }
 
 /* Review of the load (assessment-view.ts) */

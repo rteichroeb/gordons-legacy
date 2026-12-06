@@ -18,6 +18,7 @@ import { withProjectile, withPropellant } from '../editor/components.ts';
 import { REPOSITORY } from './about-dialog.ts';
 import './choice-dialog.ts';
 import './chronograph-dialog.ts';
+import './range-view.ts';
 import { readChronographCsv, type ChronographCsv } from '../measurements/chronograph-csv.ts';
 import { garminSessionAsChronograph, readGarminFit } from '../measurements/garmin-fit.ts';
 import './compare-view.ts';
@@ -87,7 +88,7 @@ export class AppShell extends LitElement {
   /** A projectile file's bullets to choose from, for the tab the file was opened into. */
   declare projectileChoice: { projectiles: Projectile[]; documentId: number } | undefined;
   /** What the main area shows: the active load's editor, the open loads compared, or the library. */
-  declare view: 'editor' | 'compare' | 'library';
+  declare view: 'editor' | 'compare' | 'library' | 'range';
   /**
    * Chronograph files waiting for the user to confirm their column, unit and charge, in the order chosen:
    * a range day's strings come in together, and the dialog takes them one after the other.
@@ -350,6 +351,13 @@ export class AppShell extends LitElement {
     }
     if (!active) return html`<div class="empty-message"><p>${t('documents.empty')}</p>
       <button @click=${() => (this.newLoadOpen = true)}>${t('documents.new')}</button></div>`;
+    if (this.view === 'range') {
+      return html`<gl-range-view
+        .load=${active.load}
+        .context=${this.context}
+        @load-change=${(event: CustomEvent<LoadChange>) => this.store.update(active.id, event.detail.load, event.detail.typing)}
+      ></gl-range-view>`;
+    }
     return html`
       <header class="print-header">
         <h1>${t('app.title')}: ${active.name.replace(/\.json$/i, '')}</h1>
@@ -520,7 +528,7 @@ export class AppShell extends LitElement {
     void this.openFiles(event.dataTransfer?.files ?? []);
   };
 
-  private toggleView(view: 'compare' | 'library'): void {
+  private toggleView(view: 'compare' | 'library' | 'range'): void {
     this.view = this.view === view ? 'editor' : view;
   }
 
