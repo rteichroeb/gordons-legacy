@@ -1,0 +1,396 @@
+{
+  "format": "gordons-legacy.load",
+  "schemaVersion": 1,
+  "title": "Fierce Fury 6.5 CM, 143 gr ELD-X, N555, Peterson N150 (fired), 20\" barrel",
+  "cartridge": {
+    "name": "6.5 Creedmoor",
+    "grooveDiameter": 0.00671,
+    "effectiveBoreArea": 0.00003466,
+    "maxPressure": 435000000,
+    "pressureMeasurementMethod": "Piezo CIP",
+    "caseLength": 0.04877,
+    "caseCapacity": 0.000003314,
+    "overallLength": 0.07111999999999999,
+    "sebertFactor": 0.5,
+    "shotshell": false,
+    "definition": {
+      "name": "6.5 Creedmoor",
+      "alternativeNames": "",
+      "standard": "CIP",
+      "countryOfOrigin": "US",
+      "caseType": "1 rimless",
+      "standardDate": "2012-05-30",
+      "revisionDate": "1900-1-1",
+      "specificationUrl": "https://bobp.cip-bobp.org/uploads/tdcc/tab-i/6-5-creedmoor-200418-en.pdf",
+      "maxPressure": 435000000,
+      "typicalCaseCapacity": 0.000003486181358,
+      "sebertFactor": 0.5,
+      "caseDimensions": {
+        "caseLength": 0.04877,
+        "shoulderStart": 0.03784,
+        "neckStart": 0.04152,
+        "maximumOverallLength": 0.07176,
+        "rimDiameter": 0.01201,
+        "rimThickness": 0.00137,
+        "bodyBaseDistance": 0.00384,
+        "bodyBaseDiameter": 0.01195,
+        "shoulderDiameter": 0.01174,
+        "neckDiameter": 0.00749,
+        "mouthDiameter": 0.00749,
+        "projectileDiameter": 0.00672
+      },
+      "chamberDimensions": {
+        "bodyBaseDistance": 0.00384,
+        "bodyBaseDiameter": 0.01198,
+        "shoulderStart": 0.03776,
+        "shoulderDiameter": 0.01176,
+        "neckStart": 0.04142,
+        "neckDiameter": 0.00754,
+        "neckEnd": 0.0489,
+        "mouthDiameter": 0.00752,
+        "throatDiameter": 0.00672
+      },
+      "rifling": {
+        "grooveDiameter": 0.00671,
+        "boreDiameter": 0.0065,
+        "effectiveBoreArea": 0.00003466,
+        "grooves": 6,
+        "grooveWidth": 0.00229
+      },
+      "info": {
+        "description": "",
+        "origin": "cip-bobp.org",
+        "createdBy": "GRT",
+        "createdOn": "2021-10-08",
+        "modifiedBy": "",
+        "modifiedOn": ""
+      },
+      "unmapped": {
+        "L0": "0",
+        "L4": "0",
+        "L5": "0",
+        "R3": "0",
+        "E1": "10.39",
+        "Emin": "1.4",
+        "delta": "36",
+        "FG": "0",
+        "beta": "35",
+        "P0": "0",
+        "alpha": "60",
+        "S": "48.01",
+        "r1min": "0.76",
+        "r2": "3.18",
+        "G2": "0",
+        "f": "0.38",
+        "L3G": "58.42",
+        "PK": "5003",
+        "PE": "5438",
+        "EE": "3400",
+        "M": "25",
+        "c_L0": "0",
+        "c_R": "0",
+        "c_R1": "12.01",
+        "c_R2": "0",
+        "c_R3": "0",
+        "c_r_": "0",
+        "c_P0": "0",
+        "c_alpha": "60",
+        "c_S": "47.95",
+        "c_r1max": "0.76",
+        "c_r2_": "3.18",
+        "c_G": "9.65",
+        "c_alpha1": "90",
+        "c_h_": "0.4",
+        "c_s_": "5.45",
+        "c_i_": "1.5",
+        "c_w_": "0",
+        "c_u_": "202.99934",
+        "c_delta": "0",
+        "c_Fe": "0.1",
+        "c_Fe_proof": "0",
+        "c_Fe_auto": "0"
+      }
+    }
+  },
+  "barrel": {
+    "name": "Fierce Fury, 20\"",
+    "length": 0.508,
+    "twistLength": 0.2032,
+    "gasLeaks": []
+  },
+  "projectile": {
+    "name": "Hornady, ELD-X 2635",
+    "maker": "Hornady",
+    "product": "ELD-X 2635",
+    "lot": "2020",
+    "nominalCaliber": ".264",
+    "diameter": 0.00671,
+    "mass": 0.00926624413,
+    "length": 0.0363,
+    "base": {
+      "shape": "boattail",
+      "length": 0.0038,
+      "diameterA": 0.0067,
+      "diameterB": 0.0051
+    },
+    "shotStartPressure": 25000000,
+    "ballisticCoefficientG1": 439.418487274,
+    "ballisticCoefficientG7": 221.466917586,
+    "ubcsCode": "",
+    "info": {
+      "description": "",
+      "origin": "",
+      "createdBy": "GRT",
+      "createdOn": "2021-10-08",
+      "modifiedBy": "",
+      "modifiedOn": ""
+    }
+  },
+  "propellant": {
+    "maker": "Vihtavuori",
+    "product": "N555",
+    "lot": "2021-05-01",
+    "heatOfExplosion": 3750000,
+    "heatCapacityRatio": 1.2323,
+    "covolume": 0.001,
+    "grainDensity": 1600,
+    "bulkDensity": 930,
+    "burnModel": {
+      "kind": "grt",
+      "vivacity": 0.4493,
+      "a0": 1.6289,
+      "a1": 0,
+      "z1": 0.5084,
+      "z2": 0.8311,
+      "coldTemperatureCoefficient": 0,
+      "hotTemperatureCoefficient": 0
+    },
+    "info": {
+      "description": "",
+      "origin": "GRT",
+      "createdBy": "GRT",
+      "createdOn": "2021-05-08",
+      "modifiedBy": "",
+      "modifiedOn": ""
+    },
+    "unmapped": {
+      "pt": "21",
+      "Lp": "2193",
+      "Lr": "0.2",
+      "L01": "0.3171",
+      "L02": "0.3954",
+      "L03": "0.4269",
+      "L04": "0.4501",
+      "L05": "0.4671",
+      "L06": "0.4326",
+      "L07": "0.3939",
+      "L08": "0.3534",
+      "L09": "0.283",
+      "Qlty": "0.85"
+    }
+  },
+  "charge": {
+    "mass": 0.0025919563999999996,
+    "temperature": 272.65
+  },
+  "measurements": [
+    {
+      "title": "Garmin Xero C1 Pro, 2026-12-05, -0.5 C, Ladder 1",
+      "showInReport": true,
+      "charges": [
+        {
+          "label": "39.5 gr",
+          "note": "",
+          "chargeMass": 0.002559556945,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 728.806,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 729.784,
+              "label": "Shot 2",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "40.0 gr",
+          "note": "",
+          "chargeMass": 0.0025919563999999996,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 742.167,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 742.465,
+              "label": "Shot 2",
+              "note": ""
+            },
+            {
+              "velocity": 742.414,
+              "label": "Shot 3",
+              "note": ""
+            },
+            {
+              "velocity": 740.341,
+              "label": "Shot 4",
+              "note": ""
+            },
+            {
+              "velocity": 740.319,
+              "label": "Shot 5",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "40.5 gr",
+          "note": "",
+          "chargeMass": 0.0026243558549999997,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 750.87,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 749.268,
+              "label": "Shot 2",
+              "note": ""
+            },
+            {
+              "velocity": 748.374,
+              "label": "Shot 3",
+              "note": ""
+            },
+            {
+              "velocity": 751.256,
+              "label": "Shot 4",
+              "note": ""
+            },
+            {
+              "velocity": 751.469,
+              "label": "Shot 5",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "40.7 gr",
+          "note": "",
+          "chargeMass": 0.002637315637,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 754.482,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 755.648,
+              "label": "Shot 2",
+              "note": ""
+            },
+            {
+              "velocity": 759.922,
+              "label": "Shot 3",
+              "note": ""
+            },
+            {
+              "velocity": 758.323,
+              "label": "Shot 4",
+              "note": ""
+            },
+            {
+              "velocity": 755.248,
+              "label": "Shot 5",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "41.0 gr",
+          "note": "Split into two pairs ~28 ft/s apart: suspected scale drift",
+          "chargeMass": 0.00265675531,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 767.158,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 756.869,
+              "label": "Shot 2",
+              "note": ""
+            },
+            {
+              "velocity": 758.676,
+              "label": "Shot 3",
+              "note": ""
+            },
+            {
+              "velocity": 765.531,
+              "label": "Shot 4",
+              "note": ""
+            },
+            {
+              "velocity": 761.757,
+              "label": "Shot 5",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "41.5 gr",
+          "note": "",
+          "chargeMass": 0.0026891547649999996,
+          "showInReport": true,
+          "shots": [
+            {
+              "velocity": 776.286,
+              "label": "Shot 1",
+              "note": ""
+            },
+            {
+              "velocity": 773.797,
+              "label": "Shot 2",
+              "note": ""
+            },
+            {
+              "velocity": 771.426,
+              "label": "Shot 3",
+              "note": ""
+            },
+            {
+              "velocity": 776.601,
+              "label": "Shot 4",
+              "note": ""
+            },
+            {
+              "velocity": 767.711,
+              "label": "Shot 5",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "Setup and sources",
+      "showInReport": true,
+      "isReportTemplate": false,
+      "text": "Simulator only, for velocity comparison. Not load data and not a statement that any charge is safe: use Vihtavuori's published N555 data (37.8 to 41.7 gr, 25.5\" barrel, Lapua small-primer brass, COL 2.709\") and stop at the first pressure sign.\n\nCase capacity: one Peterson lot N150 case fired once in this rifle, 51.1 gr H2O (10.932 g empty with spent primer, 14.246 g full), 2026-12-05. Peterson lists 50.9 gr new.\n\nCOL 2.800\". Twist 1:8\" assumed (not measured). Charge temperature set to -0.5 C to match the Garmin session.\n\nThe catalogue N555 model reads about 1.6 to 2.3 % fast against Vihtavuori's published velocities; the raw velocity here is not offset-corrected. The engine's absolute pressure is not trusted.\n\nLadder 2 planned 2026-12-06: 40.0, 40.3, 40.6, 40.8 gr, 5 rounds each, weighed per numbered case."
+    }
+  ],
+  "pictures": []
+}
