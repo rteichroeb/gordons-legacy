@@ -29,6 +29,23 @@ test("a user's powder file is kept and comes back after a restart; the community
   expect(reopened.powders()).toHaveLength(13);
 });
 
+/**
+ * A component file in the data repository's JSON format: a powder model fitted in the fork
+ * (loads/ryland/fitted/, made by tools/ryland/fit-velocity-limit.ts) is imported like a GRT file, as the
+ * user's, with its provenance's author and date.
+ */
+test('a component .json file is imported as the user\'s, with its author and date', async () => {
+  const library = new ComponentLibrary(memoryStore<ComponentEntry>(), []);
+  await library.ready;
+  const text = readFileSync(new URL('../../../loads/ryland/fitted/vihtavuori-n555-fork-fit.json', import.meta.url), 'utf8');
+  expect(await library.importFile('vihtavuori-n555-fork-fit.json', text)).toEqual([]);
+  const [powder] = library.powders();
+  expect(powder!.value).toMatchObject({ maker: 'Vihtavuori', product: expect.stringContaining('N555 (fork fit') });
+  expect(powder!.source).toMatchObject({ origin: 'user', author: 'Ryland (fork)', file: 'vihtavuori-n555-fork-fit.json' });
+  expect(await library.importFile('broken.json', '{"format":"gordons-legacy.load"}')).toHaveLength(1);
+  expect(library.powders()).toHaveLength(1);
+});
+
 test('a file of another kind is refused with a message', async () => {
   const library = new ComponentLibrary(memoryStore<ComponentEntry>(), []);
   expect(await library.importFile('load.grtload', '<x/>')).toHaveLength(1);

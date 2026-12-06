@@ -8,7 +8,7 @@
  *     node tools/ryland/fit-velocity-limit.ts vihtavuori loads/ryland/private/vihtavuori-rows.json N555
  *     node tools/ryland/fit-velocity-limit.ts hodgdon loads/ryland/private/hodgdon-rows.json H4350
  *       [--engine grt] [--params Ba,alpha] [--band 0.90,1.00] [--no-limit] [--cartridges "6.5 Creedmoor,.260 Rem."]
- *       [--check loads/ryland/fierce-fury-6.5cm-143-eldx-n555.json]
+ *       [--check loads/ryland/fierce-fury-6.5cm-143-eldx-n555.json] [--write loads/ryland/fitted/n555.json]
  *
  * `hodgdon` is the method check: Hodgdon prints measured pressures, which are never fitted here, only
  * scored, so the report shows how well velocities and the limit alone predict real pressures. `--cartridges`
@@ -16,11 +16,12 @@
  * start to maximum, simulated against published: it shows whether the model grows with charge as the
  * maker's rifles did. `--check`
  * simulates every measured charge of a load file with the fitted model, against the chronograph.
+ * `--write` (GRT Traditional only) saves the fitted powder as a component file the app can import.
  *
  * Research engine R1 with Vieille's pressure exponent (alpha) by default; `--engine grt` uses GRT Traditional
  * (no alpha). Rows alternate between a training and a held-out half. Fork-only (Ryland), exploratory. Simulations against makers' tables; never load data.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { grtTraditional, simulateResearch, type Simulation } from '@gordons-legacy/engine';
 import type { Load } from '@gordons-legacy/formats';
 import { FOOT, GRAIN, INCH, PSI, cataloguePropellant, loadFromDefinitions } from './catalogue-load.ts';
@@ -153,8 +154,10 @@ function stats(xs: number[]): string {
   const rms = Math.sqrt(xs.reduce((a, b) => a + b * b, 0) / xs.length);
   return `mean ${percent(mean).padStart(7)}, RMS ${percent(rms).padStart(6)}, span ${percent(Math.min(...xs))} to ${percent(Math.max(...xs))} (${xs.length})`;
 }
-function report(label: string, values: number[]): void {
+/** Prints the fit on both halves; returns the held-out half's figures in one line, for provenance. */
+function report(label: string, values: number[]): string {
   console.log(`\n${label}: ${names.map((n, i) => `${n} ${values[i]!.toPrecision(4)}`).join(', ')}`);
+  let heldOut = '';
   for (const half of ['training', 'held out'] as const) {
     const velocity: number[] = [], limitRatio: number[] = [], measuredStart: number[] = [], measuredMaximum: number[] = [], slope: number[] = [];
     const simulated = new Map<string, Array<{ point: Point; velocity: number }>>();
@@ -180,7 +183,12 @@ function report(label: string, values: number[]): void {
       console.log(`            limited maxima / limit  mean ${percent(limitRatio.reduce((a, b) => a + b, 0) / limitRatio.length)}, span ${percent(Math.min(...limitRatio))} to ${percent(Math.max(...limitRatio))}, ${inBand} of ${limitRatio.length} in the band`);
     }
     if (measuredStart.length) console.log(`            vs measured, start      ${stats(measuredStart)}\n            vs measured, maximum    ${stats(measuredMaximum)}`);
+    if (half === 'held out') {
+      const limitMean = limitRatio.length ? limitRatio.reduce((a, b) => a + b, 0) / limitRatio.length : Number.NaN;
+      heldOut = `Held-out rows: velocity ${stats(velocity)}; slope ${stats(slope)}; uncompressed maxima at ${percent(limitMean)} of the limit on average`;
+    }
   }
+  return heldOut;
 }
 function check(path: string, values: number[]): void {
   const load = JSON.parse(readFileSync(path, 'utf8')) as Load;
@@ -207,7 +215,42 @@ const start = names.map(startValue);
 report('Catalogue model', start);
 const scales = names.map((n, i) => (n === 'Ba' ? start[i]! * 0.3 : n === 'alpha' ? -0.15 : (RANGES[n][1] - RANGES[n][0]) * 0.05));
 const fitted = nelderMead(objective, start, scales, 150).x;
-report('Fitted model', fitted);
+const heldOut = report('Fitted model', fitted);
 const checkPath = option('--check');
 if (checkPath) check(checkPath, fitted);
+const writePath = option('--write');
+if (writePath) write(writePath, fitted, heldOut);
+
+/**
+ * Writes the fitted powder as a component file the app imports (the data repository's format), named so
+ * it can't be mistaken for the maker's model, with how it was made in its provenance. GRT Traditional
+ * only: the app's engines have no pressure exponent.
+ */
+function write(path: string, values: number[], heldOutFigures: string): void {
+  if (!traditional) { console.error('--write needs --engine grt'); process.exit(2); }
+  const date = new Date().toISOString().slice(0, 10);
+  const { load } = withParameters(points[0]!.load, values);
+  const fittedNames = names.map((n, i) => `${n} ${values[i]!.toPrecision(4)}`).join(', ');
+  const method = `GRT Traditional; ${fittedNames} fitted to ${rowKeys.length} ${source === 'vihtavuori' ? 'Vihtavuori' : 'Hodgdon'} rows of ${powder}`
+    + `${cartridges ? ` in ${cartridges.join(', ')}` : ''} (half held out): their velocities, and a band of ${bandLow} to ${bandHigh}`
+    + ` of the lower of the CIP and SAAMI limits for each uncompressed maximum (${points.filter((p) => p.limit).length} of them).`
+    + ` ${heldOutFigures}. On Hodgdon's H4350 rows the same method left about 10 % RMS error against measured pressures.`;
+  const propellant = {
+    ...load.propellant,
+    product: `${base.product} (fork fit ${date})`,
+    lot: `fitted to ${source === 'vihtavuori' ? 'Vihtavuori' : 'Hodgdon'} velocities and pressure limits`,
+    info: { description: method, origin: 'tools/ryland/fit-velocity-limit.ts', createdBy: 'Ryland (fork)', createdOn: date, modifiedBy: '', modifiedOn: '' },
+  };
+  const document = {
+    format: 'gordons-legacy.component', version: 1, kind: 'powder',
+    provenance: {
+      origin: 'Fork fit (Ryland), exploratory', source: source === 'vihtavuori' ? 'Vihtavuori Reloading Guide 2026, French edition (velocities only)' : 'Hodgdon Reloading Data Center',
+      file: path.slice(path.lastIndexOf('/') + 1), author: 'Ryland (fork)', date, method,
+      status: 'unverified: fitted without measured pressures; not load data',
+    },
+    value: propellant,
+  };
+  writeFileSync(path, `${JSON.stringify(document, null, 1)}\n`);
+  console.log(`\nWrote ${path}: ${propellant.maker} ${propellant.product}`);
+}
 console.log(`\n${((Date.now() - t0) / 1000).toFixed(0)} s. Simulations against makers' published rows; not load data.`);

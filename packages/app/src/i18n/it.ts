@@ -496,7 +496,7 @@ export const it: Messages = {
   'temperatureRange.reference': "{temperature}: riferimento dei dati pubblicati",
   'components.choosePowder': "Scegli una polvere",
   'components.chooseProjectileTitle': "Scegli un proiettile",
-  'components.importFiles': "Importa file GRT",
+  'components.importFiles': "Importa file GRT o JSON",
   'components.importFailed': "{name} non è stato letto o conservato (memoria del browser non disponibile o piena).",
   'components.powderNotice': "Le polveri della comunità sono modelli condivisi da utenti di GRT, non verificati: confrontate ciascun modello con i dati del produttore. Una polvere con fattori simili non è un sostituto: la sua carica deve essere sviluppata per incrementi graduali a partire dai dati pubblicati. Cambiare polvere mantiene invariata la massa della carica, che può essere molto lontana da quella adatta alla nuova polvere.",
   'components.projectileNotice': "I proiettili della comunità sono condivisi da utenti di GRT, non verificati: controllate lunghezza e massa sulle vostre palle. Cambiare proiettile mantiene la lunghezza totale, quindi la profondità di inserimento segue la lunghezza della nuova palla.",

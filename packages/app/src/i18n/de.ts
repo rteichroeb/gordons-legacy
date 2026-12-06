@@ -496,7 +496,7 @@ export const de: Messages = {
   'temperatureRange.reference': "{temperature}: Bezug veröffentlichter Daten",
   'components.choosePowder': "Pulver wählen",
   'components.chooseProjectileTitle': "Geschoss wählen",
-  'components.importFiles': "GRT-Dateien importieren",
+  'components.importFiles': "GRT- oder JSON-Dateien importieren",
   'components.importFailed': "{name} konnte nicht gelesen oder gespeichert werden (Browserspeicher nicht verfügbar oder voll).",
   'components.powderNotice': "Pulver der Community sind von GRT-Nutzern geteilte, ungeprüfte Modelle: Vergleichen Sie jedes mit den Herstellerdaten. Ein Pulver mit ähnlichen Faktoren ist kein Ersatz: Seine Ladung muss ausgehend von veröffentlichten Ladedaten schrittweise entwickelt werden. Beim Wechsel des Pulvers bleibt die Pulvermasse unverändert; sie kann für das neue Pulver völlig ungeeignet sein.",
   'components.projectileNotice': "Geschosse der Community sind von GRT-Nutzern geteilt, ungeprüft: Länge und Masse an den eigenen Geschossen prüfen. Beim Wechsel des Geschosses bleibt die Patronenlänge, die Setztiefe folgt also der Länge des neuen Geschosses.",

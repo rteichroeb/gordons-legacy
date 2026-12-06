@@ -496,7 +496,7 @@ export const fr: Messages = {
   'temperatureRange.reference': "{temperature} : référence des données publiées",
   'components.choosePowder': "Choisir une poudre",
   'components.chooseProjectileTitle': "Choisir un projectile",
-  'components.importFiles': "Importer des fichiers GRT",
+  'components.importFiles': "Importer des fichiers GRT ou JSON",
   'components.importFailed': "{name} n'a pas pu être lu ou conservé (stockage du navigateur indisponible ou plein).",
   'components.powderNotice': "Les poudres de la communauté sont des modèles partagés par des utilisateurs de GRT, non vérifiés : comparez chaque modèle aux données du fabricant. Une poudre aux facteurs proches n’est pas un substitut : son chargement doit être mis au point par une montée progressive en charge à partir des données publiées. Changer de poudre conserve la masse de la charge, qui peut être très éloignée de celle qui convient à la nouvelle poudre.",
   'components.projectileNotice': "Les projectiles de la communauté sont partagés par des utilisateurs de GRT, non vérifiés : vérifiez longueur et masse sur vos propres balles. Changer de projectile garde la longueur totale : la profondeur d'enfoncement suit la longueur de la nouvelle balle.",

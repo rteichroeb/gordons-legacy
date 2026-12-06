@@ -1,0 +1,57 @@
+{
+ "format": "gordons-legacy.component",
+ "version": 1,
+ "kind": "powder",
+ "provenance": {
+  "origin": "Fork fit (Ryland), exploratory",
+  "source": "Vihtavuori Reloading Guide 2026, French edition (velocities only)",
+  "file": "vihtavuori-n555-fork-fit.json",
+  "author": "Ryland (fork)",
+  "date": "2026-12-06",
+  "method": "GRT Traditional; Ba 0.4795, k 1.199, a0 2.999 fitted to 63 Vihtavuori rows of N555 in 6.5 Creedmoor, .260 Rem., 6.5 x 47 Lapua, 6 mm Creedmoor, .243 Win., .22 Creedmoor, 6.5 - 284 Norma, .284 Win. (half held out): their velocities, and a band of 0.9 to 1 of the lower of the CIP and SAAMI limits for each uncompressed maximum (38 of them). Held-out rows: velocity mean  -0.7 %, RMS  3.2 %, span -7.7 % to 11.7 % (64); slope mean   2.5 %, RMS 10.9 %, span -16.4 % to 31.9 % (31); uncompressed maxima at 94.3 % of the limit on average. On Hodgdon's H4350 rows the same method left about 10 % RMS error against measured pressures.",
+  "status": "unverified: fitted without measured pressures; not load data"
+ },
+ "value": {
+  "maker": "Vihtavuori",
+  "product": "N555 (fork fit 2026-12-06)",
+  "lot": "fitted to Vihtavuori velocities and pressure limits",
+  "heatOfExplosion": 3750000,
+  "heatCapacityRatio": 1.19885351324015,
+  "covolume": 0.001,
+  "grainDensity": 1600,
+  "bulkDensity": 930,
+  "burnModel": {
+   "kind": "grt",
+   "vivacity": 0.47953082028865457,
+   "a0": 2.9988563452855854,
+   "a1": 0,
+   "z1": 0.5084,
+   "z2": 0.8311,
+   "coldTemperatureCoefficient": 0,
+   "hotTemperatureCoefficient": 0
+  },
+  "info": {
+   "description": "GRT Traditional; Ba 0.4795, k 1.199, a0 2.999 fitted to 63 Vihtavuori rows of N555 in 6.5 Creedmoor, .260 Rem., 6.5 x 47 Lapua, 6 mm Creedmoor, .243 Win., .22 Creedmoor, 6.5 - 284 Norma, .284 Win. (half held out): their velocities, and a band of 0.9 to 1 of the lower of the CIP and SAAMI limits for each uncompressed maximum (38 of them). Held-out rows: velocity mean  -0.7 %, RMS  3.2 %, span -7.7 % to 11.7 % (64); slope mean   2.5 %, RMS 10.9 %, span -16.4 % to 31.9 % (31); uncompressed maxima at 94.3 % of the limit on average. On Hodgdon's H4350 rows the same method left about 10 % RMS error against measured pressures.",
+   "origin": "tools/ryland/fit-velocity-limit.ts",
+   "createdBy": "Ryland (fork)",
+   "createdOn": "2026-12-06",
+   "modifiedBy": "",
+   "modifiedOn": ""
+  },
+  "unmapped": {
+   "pt": "21",
+   "Lp": "2193",
+   "Lr": "0.2",
+   "L01": "0.3171",
+   "L02": "0.3954",
+   "L03": "0.4269",
+   "L04": "0.4501",
+   "L05": "0.4671",
+   "L06": "0.4326",
+   "L07": "0.3939",
+   "L08": "0.3534",
+   "L09": "0.283",
+   "Qlty": "0.85"
+  }
+ }
+}

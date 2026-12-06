@@ -496,7 +496,7 @@ export const es: Messages = {
   'temperatureRange.reference': "{temperature}: referencia de los datos publicados",
   'components.choosePowder': "Elegir una pólvora",
   'components.chooseProjectileTitle': "Elegir un proyectil",
-  'components.importFiles': "Importar archivos GRT",
+  'components.importFiles': "Importar archivos GRT o JSON",
   'components.importFailed': "{name} no se pudo leer ni conservar (almacenamiento del navegador no disponible o lleno).",
   'components.powderNotice': "Las pólvoras de la comunidad son modelos compartidos por usuarios de GRT, sin verificar: compare cada modelo con los datos del fabricante. Una pólvora de factores parecidos no es un sustituto: su carga debe desarrollarse gradualmente a partir de los datos publicados. Cambiar de pólvora conserva la masa de la carga, que puede estar muy lejos de la adecuada para la nueva pólvora.",
   'components.projectileNotice': "Los proyectiles de la comunidad los comparten usuarios de GRT, sin verificar: compruebe longitud y masa con sus propias balas. Cambiar de proyectil conserva la longitud total, así que la profundidad de asiento sigue la longitud de la nueva bala.",

@@ -75,4 +75,20 @@ node tools/ryland/fit-velocity-limit.ts hodgdon loads/ryland/private/hodgdon-row
 ```
 
 `tools/ryland/vihtavuori-components.ts` maps the guide's cartridge headings and bullets to the catalogue on the same
-rule: a confident match or none. Results as of 2026-12-06 are in `docs/PROGRESS.md`; no fitted model is used in the app.
+rule: a confident match or none. Results as of 2026-12-06 are in `docs/PROGRESS.md`.
+
+## Fitted powders for the app
+
+`fitted/` holds powder models fitted here, as component files in the data repository's JSON format, each with how it
+was made in its provenance. Import one in the app from a powder picker (**Import GRT or JSON files**); it is listed as
+yours, named `… (fork fit <date>)` so it can't be taken for the maker's model. Remake one with `--write`:
+
+```sh
+node tools/ryland/fit-velocity-limit.ts vihtavuori loads/ryland/private/vihtavuori-rows.json N555 --engine grt --params Ba,k,a0 \
+  --cartridges "6.5 Creedmoor,.260 Rem.,6.5 x 47 Lapua,6 mm Creedmoor,.243 Win.,.22 Creedmoor,6.5 - 284 Norma,.284 Win." \
+  --write loads/ryland/fitted/vihtavuori-n555-fork-fit.json
+```
+
+| File | Model | Checked against |
+|---|---|---|
+| `fitted/vihtavuori-n555-fork-fit.json` | N555, GRT Traditional, Ba 0.4795, k 1.199, a0 2.999 (a0 at its range's edge) | Vihtavuori's held-out rows (velocity RMS 3.2 %); the Fury ladder, never fitted, within 0 to 1.1 %. No measured pressure: the same method on H4350 left about 10 % RMS error against Hodgdon's measured pressures. |

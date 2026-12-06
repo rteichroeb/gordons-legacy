@@ -205,12 +205,28 @@ export class ComponentLibrary {
     return this.entries.filter((entry) => entry.kind === 'caliber');
   }
 
-  /** Adds the powders, projectiles or caliber of a GRT file; returns error messages when it can't be read. */
+  /**
+   * Adds the powders, projectiles or caliber of a GRT file, or of a component file in the data
+   * repository's JSON format (`gordons-legacy.component`, one component or one of GRT's lists, with its
+   * provenance's author and date); returns error messages when it can't be read.
+   */
   async importFile(name: string, text: string): Promise<string[]> {
     const extension = name.slice(name.lastIndexOf('.')).toLowerCase();
     const source: ComponentSource = { origin: 'user', file: name, author: '', date: new Date().toISOString().slice(0, 10) };
     const added: ComponentEntry[] = [];
-    if (extension === '.propellant') {
+    if (extension === '.json') {
+      const document = readDocument(text);
+      if (!document || document.kind === 'firearm') return [`${name}: not a powder, projectile or caliber component file`];
+      const from: ComponentSource = { ...source, author: document.provenance.author, date: document.provenance.date || source.date };
+      const add = (kind: 'propellant' | 'projectile' | 'caliber', value: unknown) =>
+        added.push({ id: crypto.randomUUID(), kind, source: from, value } as ComponentEntry);
+      if (document.kind === 'powder') add('propellant', document.value);
+      else if (document.kind === 'projectile') add('projectile', document.value);
+      else if (document.kind === 'caliber') add('caliber', document.value);
+      else if (document.kind === 'grt-powders') document.value.forEach((value) => add('propellant', value));
+      else if (document.kind === 'grt-projectiles') document.value.forEach((value) => add('projectile', value));
+      else document.value.forEach((value) => add('caliber', value));
+    } else if (extension === '.propellant') {
       const result = importGrtPropellant(text);
       if (!result.ok) return result.issues.filter((issue) => issue.severity === 'error').map((issue) => issue.message);
       added.push({ id: crypto.randomUUID(), kind: 'propellant', source, value: result.value });
@@ -223,7 +239,7 @@ export class ComponentLibrary {
       if (!result.ok) return result.issues.filter((issue) => issue.severity === 'error').map((issue) => issue.message);
       added.push({ id: crypto.randomUUID(), kind: 'caliber', source, value: result.value });
     } else {
-      return [`${name}: not a .propellant, .projectile or .caliber file`];
+      return [`${name}: not a .propellant, .projectile, .caliber or component .json file`];
     }
     // One transaction: a projectile file of many bullets is kept whole or not at all.
     await this.store.putAll(added);

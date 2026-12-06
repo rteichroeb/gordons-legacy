@@ -85,7 +85,7 @@ export class ComponentPicker extends LitElement {
           <span class="spacer"></span>
           <label class="button">
             ${icon('open')} ${t('components.importFiles')}
-            <input type="file" accept=${`.${this.kind}`} multiple class="file-input" @change=${this.importFiles} />
+            <input type="file" accept=${`.${this.kind},.json`} multiple class="file-input" @change=${this.importFiles} />
           </label>
           <button aria-label=${t('app.close')} @click=${this.close}>${icon('close')}</button>
         </header>
