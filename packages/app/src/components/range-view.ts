@@ -4,10 +4,11 @@ import { abovePublishedMaximum } from '../analysis/published-maximum.ts';
 import { groupStatistics } from '../analysis/shot-group.ts';
 import { icon } from '../icons/icons.ts';
 import { readGarminFit } from '../measurements/garmin-fit.ts';
-import { groupAt, measuredAt, placeStrings, rangeCharges, withString, type RangeString } from '../measurements/range-session.ts';
+import { groupAt, measuredAt, placeStrings, rangeCharges, stringsAt, withString, type RangeString } from '../measurements/range-session.ts';
 import { loadChangeEvent } from '../state/load-change.ts';
 import { displayUnit } from '../units/units.ts';
 import type { UiContext } from './context.ts';
+import { renderShotList } from './shot-list.ts';
 import './shot-group-dialog.ts';
 
 /**
@@ -115,6 +116,7 @@ export class RangeView extends LitElement {
                 ${simulation ? html`· ${t('range.difference', { difference: signedPercent((measured.mean - simulation.muzzleVelocity) / simulation.muzzleVelocity, number) })}` : nothing}`
             : t('range.noString')}
         </p>
+        ${stringsAt(load, chargeMass).map((string) => renderShotList(string, load.projectile.mass, this.context))}
         ${target && group
           ? html`<p>
               ${t('range.group', {
@@ -147,6 +149,8 @@ export class RangeView extends LitElement {
     const { placed, leftOver } = placeStrings(this.load, strings);
     let load = this.load;
     for (const entry of placed) load = withString(load, entry.chargeMass, entry.session, entry.fileName);
+    const known = placed.filter((entry) => entry.known);
+    if (known.length > 0) messages.push(this.context.t('range.timesAdded', { files: known.map((entry) => entry.fileName).join(', ') }));
     if (leftOver.length > 0) messages.push(this.context.t('range.leftOver', { files: leftOver.map((entry) => entry.fileName).join(', ') }));
     this.messages = messages;
     if (placed.length > 0) this.dispatchEvent(loadChangeEvent(load));

@@ -162,7 +162,12 @@ export class ChronographDialog extends LitElement {
           note: `${this.fileName}, ${header}`,
           chargeMass,
           showInReport: true,
-          shots: velocities.map((velocity, index) => ({ velocity, label: `Shot ${index + 1}`, note: '' })),
+          shots: velocities.map((velocity, index) => {
+            // Times belong to the file's own velocity column, the one a Garmin file has.
+            const time = this.column === this.csv?.suggestedColumn ? this.csv.times?.[index] : undefined;
+            return { velocity, ...(time ? { time } : {}), label: `Shot ${index + 1}`, note: '' };
+          }),
+          ...(this.csv?.source ? { chronograph: this.csv.source } : {}),
         },
       ],
     };

@@ -39,8 +39,14 @@ describe("a Garmin Xero C1 Pro session file", () => {
   });
 
   test('goes through the chronograph confirmation as one velocity column in m/s', () => {
-    const table = garminSessionAsChronograph(readGarminFit(fit('12-05-2026_10-11-54.fit'))!);
+    const table = garminSessionAsChronograph(readGarminFit(fit('12-05-2026_10-11-54.fit'))!, '12-05-2026_10-11-54.fit');
     expect(table).toMatchObject({ suggestedColumn: 0, statedUnit: 'm/s', columns: [{ values: [742.167, 742.465, 742.414, 740.341, 740.319] }] });
+    expect(table.times?.[0]).toBe('2026-12-05T16:12:35.000Z');
+    expect(table.source).toEqual({ device: 'Garmin Xero C1 Pro', file: '12-05-2026_10-11-54.fit', bulletMass: 143 * GRAIN });
+  });
+
+  test('names the device from its file header', () => {
+    expect(readGarminFit(fit('12-05-2026_10-11-54.fit'))!.device).toBe('Garmin Xero C1 Pro');
   });
 });
 

@@ -3,6 +3,7 @@ import type { Load, MeasuredCharge, MeasurementSeries } from '@gordons-legacy/fo
 import { element, headerRow } from '../dom.ts';
 import { shotStatistics } from '../measurements/statistics.ts';
 import type { UiContext } from './context.ts';
+import { renderShotList } from './shot-list.ts';
 
 /**
  * The load's chronograph measurements beside the simulated velocity for each measured charge, so that
@@ -28,7 +29,7 @@ export function renderMeasurements(load: Load, context: UiContext): HTMLElement 
             t('results.peakPressure'), '%', t('measurements.note'), '',
           ]),
         ]),
-        element('tbody', {}, entry.charges.filter((charge) => charge.shots.length > 0).map((charge) => renderCharge(load, charge, measuresPressure(entry), context))),
+        element('tbody', {}, entry.charges.filter((charge) => charge.shots.length > 0).flatMap((charge) => renderCharge(load, charge, measuresPressure(entry), context))),
       ]),
     ),
   ]);
@@ -39,7 +40,8 @@ function measuresPressure(series: MeasurementSeries): boolean {
   return series.charges.some((charge) => charge.shots.some((shot) => shot.pressure !== undefined));
 }
 
-function renderCharge(load: Load, charge: MeasuredCharge, withPressure: boolean, context: UiContext): HTMLElement {
+/** A charge's row, and under it the row that unfolds its shots one by one. */
+function renderCharge(load: Load, charge: MeasuredCharge, withPressure: boolean, context: UiContext): HTMLElement[] {
   const { quantity, number } = context;
   const statistics = shotStatistics(charge.shots.map((shot) => shot.velocity))!;
   const result = context.engine.simulate({ ...load, charge: { ...load.charge, mass: charge.chargeMass } });
@@ -96,7 +98,11 @@ function renderCharge(load: Load, charge: MeasuredCharge, withPressure: boolean,
       detail: { load: fitted, reached: calibration?.reached ?? false, velocity: statistics.mean },
     }));
   });
-  return element('tr', {}, [...cells.map((cell) => element('td', {}, [cell])), element('td', {}, [calibrate])]);
+  const shots = element('td', { colspan: String(cells.length + 1) }, [renderShotList(charge, load.projectile.mass, context)]);
+  return [
+    element('tr', { class: 'charge-row' }, [...cells.map((cell) => element('td', {}, [cell])), element('td', {}, [calibrate])]),
+    element('tr', { class: 'shot-row' }, [shots]),
+  ];
 }
 
 /** The mean of the shots' measured peaks, with their count when not every shot has one. */

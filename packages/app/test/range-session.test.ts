@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { parseLoad, type Load } from '@gordons-legacy/formats';
 import { describe, expect, test } from 'vitest';
 import { readGarminFit, type GarminSession } from '../src/measurements/garmin-fit.ts';
-import { groupAt, measuredAt, placeStrings, rangeCharges, rangeSeriesTitle, sessionDay, withString } from '../src/measurements/range-session.ts';
+import { groupAt, measuredAt, placeStrings, rangeCharges, rangeSeriesTitle, sessionDay, stringsAt, withString } from '../src/measurements/range-session.ts';
 
 /*
  * Fork (Ryland): a day at the range with his Fierce Fury load, worked as a ladder, and the Garmin Xero
@@ -59,6 +59,28 @@ describe('a ladder at the range', () => {
     const { placed, leftOver } = placeStrings(first, strings);
     expect(grains(placed.map((entry) => entry.chargeMass))).toEqual([40.5, 41.0]);
     expect(leftOver.map((entry) => entry.fileName)).toEqual(['12-05-2026_10-47-30.fit']);
+  });
+
+  test('a string added again is not doubled: its shot times and chronograph are filled in on the one already there', () => {
+    const string = session('12-05-2026_10-11-54.fit');
+    // As strings typed in or added before the app kept times: velocities only.
+    const typed = withString(fury, 40.0 * GRAIN, string, 'typed');
+    const bare = {
+      ...typed,
+      measurements: typed.measurements.map((series) => ({
+        ...series,
+        charges: series.charges.map(({ chronograph: _, ...charge }) => ({ ...charge, shots: charge.shots.map(({ time: __, ...shot }) => shot) })),
+      })),
+    };
+    const { placed } = placeStrings(bare, [{ fileName: '12-05-2026_10-11-54.fit', session: string }]);
+    expect(placed).toMatchObject([{ known: true }]);
+    expect(grains([placed[0]!.chargeMass])).toEqual([40.0]);
+    const again = withString(bare, placed[0]!.chargeMass, string, '12-05-2026_10-11-54.fit');
+    const strings = stringsAt(again, 40.0 * GRAIN);
+    expect(strings).toHaveLength(1);
+    expect(strings[0]!.label).toBe('typed');
+    expect(strings[0]!.shots[0]!.time).toBe('2026-12-05T16:12:35.000Z');
+    expect(strings[0]!.chronograph).toMatchObject({ device: 'Garmin Xero C1 Pro', file: '12-05-2026_10-11-54.fit' });
   });
 
   test('a target group belongs to the charge it was shot with', () => {

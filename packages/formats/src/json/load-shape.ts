@@ -4,7 +4,7 @@ import type { CaliberDefinition, Cartridge, CaseDimensions, ChamberDimensions, R
 import type { ComponentInfo } from '../load/component-info.ts';
 import type { Charge, ImportOrigin, Ladder, Load, Note, Picture, ShotGroup } from '../load/load.ts';
 import { LOAD_FORMAT, LOAD_SCHEMA_VERSION, MAXIMUM_SHOT_GROUP_HITS } from '../load/load.ts';
-import type { MeasuredCharge, MeasurementSeries, Shot } from '../load/measurement.ts';
+import type { ChronographSource, MeasuredCharge, MeasurementSeries, Shot } from '../load/measurement.ts';
 import type { Projectile, ProjectileBase } from '../load/projectile.ts';
 import type { GrtBurnModel, Propellant, PropellantCalibration } from '../load/propellant.ts';
 import type { FieldSpec, ShapeOf } from './shape.ts';
@@ -208,9 +208,16 @@ const ladder = { steps: { integerBetween: [2, MAXIMUM_LADDER_STEPS] }, massStep:
 const shot = {
   velocity: 'positive',
   pressure: { optional: 'positive' },
+  time: { optional: 'string' },
   label: 'string',
   note: 'string',
 } satisfies ShapeOf<Shot>;
+
+const chronographSource = {
+  device: 'string',
+  file: { optional: 'string' },
+  bulletMass: { optional: 'positive' },
+} satisfies ShapeOf<ChronographSource>;
 
 const measuredCharge = {
   label: 'string',
@@ -218,6 +225,7 @@ const measuredCharge = {
   chargeMass: 'positive',
   showInReport: 'boolean',
   shots: { arrayOf: { object: shot } },
+  chronograph: { optional: { object: chronographSource } },
 } satisfies ShapeOf<MeasuredCharge>;
 
 const measurementSeries = {

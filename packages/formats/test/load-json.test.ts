@@ -42,6 +42,15 @@ describe('saving and reading back', () => {
     expect(result.ok && result.value.shotGroups?.[0]?.chargeMass).toBe(load.charge.mass);
   });
 
+  test("a chronograph's string keeps each shot's time and the device it was read from", () => {
+    const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
+    const chronograph = { device: 'Garmin Xero C1 Pro', file: '12-05-2026_10-11-54.fit', bulletMass: 143 * 6.479891e-5 };
+    const shot = { velocity: 742.167, time: '2026-12-05T16:12:35.000Z', label: 'Shot 1', note: '' };
+    const charge = { label: 'String', note: '', chargeMass: load.charge.mass, showInReport: true, shots: [shot], chronograph };
+    const result = parseLoad(serializeLoad({ ...load, measurements: [{ title: 'Range', showInReport: true, charges: [charge] }] }));
+    expect(result.ok && result.value.measurements[0]?.charges[0]).toEqual(charge);
+  });
+
   test('a powder fitted to a measured velocity keeps its fit record', () => {
     const load = importedLoad('cc0/loads/327_Federal_Magnum_by_dpeppe01_2022.12.12.grtload');
     const fitted: Load = {

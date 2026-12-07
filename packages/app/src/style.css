@@ -981,6 +981,8 @@ dialog.new-load-dialog {
 .range-rung {
   border: 1px solid var(--rule);
   padding: 0.75rem;
+  /* A grid item grows to its widest content; the shot table scrolls inside the card instead. */
+  min-width: 0;
 }
 
 .range-rung.measured {
@@ -1185,6 +1187,48 @@ dialog.new-load-dialog {
 .measurements .note {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* A charge's row and the row that unfolds its shots read as one. */
+.measurements .charge-row td {
+  border-bottom: none;
+}
+
+.measurements .shot-row > td {
+  text-align: left;
+  padding-bottom: 0.4rem;
+}
+
+/* Shot by shot (shot-list.ts): folded under a summary, in the Measurements table and on the range cards. */
+.shot-details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.2rem 0;
+}
+
+.shot-list th,
+.shot-list td {
+  white-space: nowrap;
+}
+
+.shot-details .shot-list td:last-child,
+.shot-details .shot-list th:last-child {
+  text-align: right;
+}
+
+.shot-extreme {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.shot-list tr.highest td,
+.shot-list tr.lowest td {
+  font-weight: 600;
+}
+
+.shot-details p {
+  margin: 0.25rem 0;
 }
 
 .choices {

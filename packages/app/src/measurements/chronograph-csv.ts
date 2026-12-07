@@ -1,3 +1,4 @@
+import type { ChronographSource } from '@gordons-legacy/formats';
 /**
  * Reads velocities from a chronograph's CSV export (LabRadar, MagnetoSpeed, Caldwell, ProChrono and
  * others), without knowing the device: the columns of numbers are found, the velocity column and its
@@ -25,6 +26,10 @@ export interface ChronographCsv {
    * velocities and in which unit.
    */
   exact?: boolean;
+  /** When each value's shot was fired (ISO 8601), when the file says: a Garmin session file does. */
+  times?: Array<string | undefined>;
+  /** The device and file, when the file is a chronograph's own (fork, Ryland). */
+  source?: ChronographSource;
 }
 
 /** Plausible velocities in either unit: from slow subsonic loads (m/s) to fast rifle loads (ft/s). */

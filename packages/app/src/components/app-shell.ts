@@ -516,7 +516,7 @@ export class AppShell extends LitElement {
     if (!this.documentById(target)) return [this.context.t('components.noLoad')];
     const session = readGarminFit(bytes);
     if (!session) return [this.context.t('chronograph.nothing', { file: fileName })];
-    this.chronographs = [...this.chronographs, { csv: garminSessionAsChronograph(session), fileName, documentId: target! }];
+    this.chronographs = [...this.chronographs, { csv: garminSessionAsChronograph(session, fileName), fileName, documentId: target! }];
     return [];
   }
 

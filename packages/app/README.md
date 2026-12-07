@@ -48,6 +48,7 @@ src/
     curve-table.ts        the curve as a table
     ladder-view.ts        the ladder: simulations, legend, table, the rung shown in full
     range-view.ts         <gl-range-view>: the range screen, one card per charge, for a phone
+    shot-list.ts          a string's shots one by one (Measurements table and range cards)
     account-dialog.ts     <gl-account-dialog>: fork, the account: sync status, password, sign-out
     problems-view.ts      why a load can't be simulated
     measurements-view.ts  chronograph measurements beside the simulated velocities; calibration
@@ -108,7 +109,8 @@ src/
                         IndexedDB database
   icons/icons.ts        original SVG icons
   measurements/         statistics of measured shots; reading chronograph CSV exports and Garmin Xero
-                        session files (.fit); a day at the range (range-session.ts)
+                        session files (.fit); a day at the range (range-session.ts); each shot of a
+                        string in detail (shot-details.ts)
   analysis/             pressure-evidence.ts: what the pressure study has seen of a powder model, shown in the
                         review (its table in data/pressure-evidence.json); review.ts, review-worker.ts, review-client.ts: the heavy analyses (review,
                         bench variations, temperature table) in a Web Worker;

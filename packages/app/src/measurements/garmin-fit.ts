@@ -1,3 +1,4 @@
+import type { ChronographSource } from '@gordons-legacy/formats';
 import type { ChronographCsv } from './chronograph-csv.ts';
 
 /**
@@ -10,7 +11,11 @@ import type { ChronographCsv } from './chronograph-csv.ts';
  * message and field numbers were read in the FIT profile and checked on Ryland's files of 2026-12-05,
  * whose velocities match what ShotView and the device showed:
  *
- * - `chrono_shot_session` (global message 387): field 5, the bullet weight, grains × 10.
+ * - `file_id` (global message 0): field 1, the manufacturer (1, Garmin); field 2, the product (4053, the
+ *   Xero C1 Pro).
+ * - `chrono_shot_session` (global message 387): field 5, the bullet weight, grains × 10. The session's
+ *   own minimum, maximum, average and standard deviation (fields 0, 1, 2, 6) are not read: they follow
+ *   from the shots.
  * - `chrono_shot_data` (global message 388): field 0, the shot speed, m/s × 1000; field 1, the shot's
  *   number; field 253, its time, seconds since 1989-12-31 00:00 UTC.
  */
@@ -25,13 +30,19 @@ export interface GarminShot {
 }
 
 export interface GarminSession {
+  /** The device that wrote the file, for example `Garmin Xero C1 Pro`. */
+  device: string;
   /** In the order fired. */
   shots: GarminShot[];
   /** The bullet weight set on the device, kg; undefined if not set. */
   bulletMass?: number;
 }
 
+const FILE_ID = 0;
 const SHOT_SESSION = 387;
+const GARMIN = 1;
+/** Products by number in Garmin's FIT profile; others are named by their number. */
+const PRODUCTS: Record<number, string> = { 4053: 'Xero C1 Pro' };
 const SHOT_DATA = 388;
 const SECONDS_FROM_UNIX_TO_FIT_EPOCH = 631065600;
 const GRAIN = 6.479891e-5;
@@ -63,6 +74,7 @@ export function readGarminFit(bytes: ArrayBuffer): GarminSession | undefined {
   const definitions = new Map<number, MessageDefinition>();
   const shots: GarminShot[] = [];
   let bulletMass: number | undefined;
+  let device = 'FIT chronograph';
   let position = headerSize;
   const end = headerSize + dataSize;
   try {
@@ -83,7 +95,10 @@ export function readGarminFit(bytes: ArrayBuffer): GarminSession | undefined {
         position += field.size;
       }
       position += definition.developerSize;
-      if (definition.global === SHOT_SESSION) {
+      if (definition.global === FILE_ID && values.get(1) === GARMIN) {
+        const product = values.get(2);
+        device = `Garmin ${product === undefined ? 'chronograph' : (PRODUCTS[product] ?? `product ${product}`)}`;
+      } else if (definition.global === SHOT_SESSION) {
         const tenthsOfGrain = values.get(5);
         if (tenthsOfGrain !== undefined && tenthsOfGrain > 0) bulletMass = (tenthsOfGrain / 10) * GRAIN;
       } else if (definition.global === SHOT_DATA) {
@@ -104,7 +119,7 @@ export function readGarminFit(bytes: ArrayBuffer): GarminSession | undefined {
     throw error;
   }
   if (shots.length === 0) return undefined;
-  return bulletMass === undefined ? { shots } : { shots, bulletMass };
+  return bulletMass === undefined ? { device, shots } : { device, shots, bulletMass };
 }
 
 /** Reads a definition record at `position`; returns the position after it. */
@@ -146,10 +161,22 @@ function check(value: number, invalid: number): number | undefined {
   return value === invalid ? undefined : value;
 }
 
+/** Where a session's shots came from, as the load keeps it. */
+export function chronographSource(session: GarminSession, file: string): ChronographSource {
+  return { device: session.device, file, ...(session.bulletMass === undefined ? {} : { bulletMass: session.bulletMass }) };
+}
+
 /**
  * The session as a chronograph table, so that it goes through the same confirmation as a CSV export:
- * one velocity column, its unit stated (the file holds m/s).
+ * one velocity column, its unit stated (the file holds m/s), with each shot's time and the device.
  */
-export function garminSessionAsChronograph(session: GarminSession): ChronographCsv {
-  return { columns: [{ header: 'Speed (m/s)', values: session.shots.map((shot) => shot.velocity) }], suggestedColumn: 0, statedUnit: 'm/s', exact: true };
+export function garminSessionAsChronograph(session: GarminSession, file: string): ChronographCsv {
+  return {
+    columns: [{ header: 'Speed (m/s)', values: session.shots.map((shot) => shot.velocity) }],
+    suggestedColumn: 0,
+    statedUnit: 'm/s',
+    exact: true,
+    times: session.shots.map((shot) => shot.time?.toISOString()),
+    source: chronographSource(session, file),
+  };
 }
