@@ -29,7 +29,7 @@ Group sizes are estimated from phone photos of the two target sheets, centre to 
 
 - **Fury charges:** from each session's note in the Garmin app. They are Ryland's own steps (40.0, 40.4, 40.8, 41.2), not the plan's Ladder 2 (40.0, 40.3, 40.6, 40.8); 41.2 gr had been dropped from the plan as over Vihtavuori's maximum in the simulator. Whether each charge was weighed per numbered case is not recorded.
 - **Brass:** Peterson lot N150, presumably once-fired from Ladder 1 (fired capacity 51.1 gr H2O, one case). Not confirmed.
-- **Pressure signs:** not recorded yet. Asked 2026-12-17.
+- **Pressure signs:** none on any case (Ryland, 2026-12-17).
 - **The PRC string:** no charge noted. Shot 7 (2,966.3 fps) carries most of the spread; without it, 8 shots average 2,921.6 fps, SD 12.5 (n − 1), ES 30.3. Likely the same old rounds as 2026-12-05 (56.4 gr H1000, loaded 1 to 2 years earlier, trickled before the scale was sorted out); not confirmed. Do not use it to calibrate.
 - **Shot times:** the CSV gives local clock times without a zone. They are stored in UTC assuming Edmonton winter time (UTC−7). The device's own clock ran at UTC−6 on 2026-12-05 (see that folder's notes), but this export comes from the phone app, so its clock is assumed right.
 
@@ -46,5 +46,9 @@ Group sizes are estimated from phone photos of the two target sheets, centre to 
 - 4 °C warmer explains only about 4 to 5 fps: the model's generic temperature sensitivity gives about 1 fps per °C.
 - Open causes, not tested: a new barrel speeding up, the scale (Ladder 1's 41.0 gr split already pointed to it), once-fired versus new brass.
 - The plan's velocity ceiling was about 2,470 fps (Vihtavuori's maximum moved to a 20" barrel). 40.0 gr sits on it; 40.4 to 41.2 gr run 40 to 85 fps past it. By velocity, those charges look past Vihtavuori's maximum in this rifle and brass.
+
+## Next (Ryland, 2026-12-17)
+
+A 10- to 20-round confirmation at 40.0 gr, loaded exactly like Ladder 2; if it holds up (average near 2,473 fps at a similar temperature, SD under about 10, groups like 0.6", clean cases), that is his load. Drop to 39.5 gr at any pressure sign or an average more than about 20 fps higher. A warm-day string still to come before relying on it in summer. The plan doc has the table to fill in.
 
 **Reminder:** these are measurements, not load data. Every charge must still be checked against Vihtavuori's published data and the cases checked for pressure signs; the engine's pressure stays untrusted.
