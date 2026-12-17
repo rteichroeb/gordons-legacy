@@ -31,7 +31,7 @@ Group sizes are estimated from phone photos of the two target sheets, centre to 
 - **Brass:** Peterson lot N150, presumably once-fired from Ladder 1 (fired capacity 51.1 gr H2O, one case). Not confirmed.
 - **Pressure signs:** none on any case (Ryland, 2026-12-17).
 - **The PRC string:** no charge noted. Shot 7 (2,966.3 fps) carries most of the spread; without it, 8 shots average 2,921.6 fps, SD 12.5 (n − 1), ES 30.3. Likely the same old rounds as 2026-12-05 (56.4 gr H1000, loaded 1 to 2 years earlier, trickled before the scale was sorted out); not confirmed. Do not use it to calibrate.
-- **Shot times:** the CSV gives local clock times without a zone. They are stored in UTC assuming Edmonton winter time (UTC−7). The device's own clock ran at UTC−6 on 2026-12-05 (see that folder's notes), but this export comes from the phone app, so its clock is assumed right.
+- **Shot times:** the CSV gives local clock times without a zone. They are stored in UTC as Alberta time, which is UTC−6 in winter now (the time-zone database gives America/Edmonton UTC−6 in December 2026; the Mac and the weather service agree). So the Garmin's own clock on 2026-12-05 (UTC−6) was right, not an hour off as that folder's notes say.
 
 ## Against Ladder 1 (2026-12-05, −0.5 °C)
 
