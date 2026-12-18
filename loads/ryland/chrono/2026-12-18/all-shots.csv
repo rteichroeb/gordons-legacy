@@ -1,0 +1,31 @@
+date,source_csv,rifle,charge_gr,bullet,shot,time_utc,velocity_fps,velocity_mps
+2026-12-18,Rifle_session_started_at_09-45_2026-12-18_09-45-11.csv,Fierce Fury 6.5 CM 20in,40.0 (foulers, assumed),143 gr Hornady ELD-X,1,2026-12-18T15:45:54Z,2496.2,760.842
+2026-12-18,Rifle_session_started_at_09-45_2026-12-18_09-45-11.csv,Fierce Fury 6.5 CM 20in,40.0 (foulers, assumed),143 gr Hornady ELD-X,2,2026-12-18T15:46:59Z,2495.2,760.537
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,1,2026-12-18T15:47:58Z,2499.8,761.939
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,2,2026-12-18T15:48:24Z,2478.3,755.386
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,3,2026-12-18T15:48:50Z,2491.0,759.257
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,4,2026-12-18T15:52:27Z,2486.8,757.977
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,5,2026-12-18T15:52:56Z,2478.5,755.447
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,6,2026-12-18T15:53:22Z,2485.9,757.702
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,7,2026-12-18T15:55:05Z,2466.8,751.881
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,8,2026-12-18T16:03:18Z,2502.1,762.640
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,9,2026-12-18T16:03:56Z,2483.5,756.971
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,10,2026-12-18T16:04:29Z,2488.4,758.464
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,11,2026-12-18T16:06:13Z,2488.6,758.525
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,12,2026-12-18T16:06:55Z,2492.4,759.684
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,13,2026-12-18T16:08:13Z,2482.7,756.727
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,14,2026-12-18T16:09:34Z,2495.3,760.567
+2026-12-18,Rifle_session_started_at_09-47_2026-12-18_09-47-33.csv,Fierce Fury 6.5 CM 20in,40.0,143 gr Hornady ELD-X,15,2026-12-18T16:10:04Z,2481.8,756.453
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,1,2026-12-18T16:17:26Z,2972.7,906.079
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,2,2026-12-18T16:17:59Z,2986.1,910.163
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,3,2026-12-18T16:18:37Z,2982.2,908.975
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,4,2026-12-18T16:20:17Z,2960.5,902.360
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,5,2026-12-18T16:20:58Z,2993.4,912.388
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,6,2026-12-18T16:22:12Z,2966.8,904.281
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,7,2026-12-18T16:25:10Z,2992.0,911.962
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,8,2026-12-18T16:25:29Z,2994.5,912.724
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,9,2026-12-18T16:25:53Z,2962.7,903.031
+2026-12-18,Rifle_session_started_at_10-16_2026-12-18_10-16-19.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,143 gr Hornady ELD-X,10,2026-12-18T16:26:59Z,2986.6,910.316
+2026-12-18,Rifle_session_started_at_10-28_2026-12-18_10-28-18.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,Berger (weight not noted; device set to 143 gr),1,2026-12-18T16:29:05Z,2940.5,896.264
+2026-12-18,Rifle_session_started_at_10-28_2026-12-18_10-28-18.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,Berger (weight not noted; device set to 143 gr),2,2026-12-18T16:29:44Z,2956.6,901.172
+2026-12-18,Rifle_session_started_at_10-28_2026-12-18_10-28-18.csv,Bergara HMR Pro 6.5 PRC 26in,not noted,Berger (weight not noted; device set to 143 gr),3,2026-12-18T16:30:41Z,2955.6,900.867

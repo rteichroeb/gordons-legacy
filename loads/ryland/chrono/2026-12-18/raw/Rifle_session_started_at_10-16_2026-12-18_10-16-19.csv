@@ -1,0 +1,27 @@
+﻿"Rifle session started at 10:16"
+#,SPEED (FPS),Δ AVG (FPS),KE (FT-LB),POWER FACTOR (KGR⋅FT/S),TIME,CLEAN BORE,COLD BORE,SHOT NOTES
+1, 2972.7, -7.1, 2805.4, 425.1, 10:17:26 AM, , , 
+2, 2986.1, 6.4, 2830.9, 427.0, 10:17:59 AM, , , 
+3, 2982.2, 2.4, 2823.4, 426.5, 10:18:37 AM, , , 
+4, 2960.5, -19.3, 2782.4, 423.3, 10:20:17 AM, , , 
+5, 2993.4, 13.6, 2844.6, 428.0, 10:20:58 AM, , , 
+6, 2966.8, -12.9, 2794.4, 424.3, 10:22:12 AM, , , 
+7, 2992.0, 12.3, 2842.0, 427.9, 10:25:10 AM, , , 
+8, 2994.5, 14.7, 2846.7, 428.2, 10:25:29 AM, , , 
+9, 2962.7, -17.0, 2786.6, 423.7, 10:25:53 AM, , , 
+10, 2986.6, 6.9, 2831.8, 427.1, 10:26:59 AM, , , 
+
+-,,,,,,
+
+AVERAGE SPEED,2979.8,,,,,,,
+STD DEV,12.4,,,,,,,
+SPREAD,34.0,,,,,,,
+AVERAGE POWER FACTOR,426.1,,,,,,,
+PROJECTILE WEIGHT(GRAINS),143.0,,,,,,,
+AVG KINETIC ENERGY,2818.8,,,,,,,
+SESSION NOTE,"Prc shot string",,,,,,,
+
+-,,,,,,
+
+DATE, "December 18, 2026 at 10:16 AM",,,,,
+All shots included in the calculations,,,,,,,﻿
