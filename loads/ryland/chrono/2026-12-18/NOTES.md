@@ -28,7 +28,8 @@ The Fury string was fired in two parts: shots 1–7 from 9:47 to 9:55 (2483.9 fp
 
 ## Conditions
 
-- **Not recorded yet:** ammo temperature, Ryland's wind meter readings, groups.
+- **Measured, 10:14 AM** (WeatherFlow Tempest WEATHERmeter in Hornady 4DOF, screenshot; between the Fury string and the PRC string): air **5.1 °C**, station pressure 27.00 inHg (914 hPa), RH 56 %, dew point −3.0 °C, density altitude 2,386 ft. Wind read 0.0 mph at 247° at that instant: one snapshot, possibly a lull or the meter not held into the wind; it is not an average over the strings.
+- **Not recorded yet:** ammo temperature, groups.
 - Open-Meteo's forecast model for Brooks, 9 to 11 AM (not a station): **about 5 to 6 °C**, wind 21 to 31 km/h from SW (224 to 234°), gusts 37 to 51 km/h. That is warmer and windier than the forecast of the evening before (1 °C, 8 to 18 km/h). At a west-facing range, a 234° wind is about 36° off the line of fire: roughly 60 % of it across.
 
 ## Against the earlier 40.0 gr strings
@@ -37,11 +38,11 @@ The Fury string was fired in two parts: shots 1–7 from 9:47 to 9:55 (2483.9 fp
 |---|---|---|---|---|
 | 2026-12-05 (Ladder 1, new brass) | −0.5 °C | 5 | 2432.9 | 3.6 |
 | 2026-12-08 (Ladder 2, Brooks) | 3.7 °C | 5 | 2472.8 | 9.6 |
-| 2026-12-18 (confirmation, Brooks) | about 6 °C | 15 | 2486.8 | 9.0 |
+| 2026-12-18 (confirmation, Brooks) | 5.1 °C air | 15 | 2486.8 | 9.0 |
 
-- 14 fps faster than 2026-12-08. The 2 °C warmer day explains about 2 to 3 fps of that, by the model's generic temperature sensitivity. The velocity keeps climbing from session to session, which fits a barrel still speeding up (not proven).
+- 14 fps faster than 2026-12-08. The 1.4 °C warmer day (air, measured; ammo not) explains about 2 to 3 fps of that, by the model's generic temperature sensitivity. The velocity keeps climbing from session to session, which fits a barrel still speeding up (not proven).
 - The plan's guide was to drop to 39.5 gr at an average more than about 20 fps above 2,473 fps at a similar temperature. +14 is inside that, but the trend is up.
-- The plan's velocity ceiling was about 2,470 fps (Vihtavuori's maximum moved to a 20" barrel). 40.0 gr now runs about 17 fps past it at 6 °C. A hot day adds more.
+- The plan's velocity ceiling was about 2,470 fps (Vihtavuori's maximum moved to a 20" barrel). 40.0 gr now runs about 17 fps past it at 5 °C. A hot day adds more.
 
 ## PRC strings
 

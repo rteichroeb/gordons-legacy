@@ -562,12 +562,12 @@
       ]
     },
     {
-      "title": "Garmin Xero C1 Pro, 2026-12-18, about 6 C, 40.0 gr confirmation",
+      "title": "Garmin Xero C1 Pro, 2026-12-18, 5.1 C, 40.0 gr confirmation",
       "showInReport": true,
       "charges": [
         {
           "label": "40.0 gr",
-          "note": "Confirmation string, 15 shots at Brooks; about 5 to 6 C and SW wind 21 to 31 km/h gusting 37 to 51 (forecast model, not measured). Groups not recorded yet.",
+          "note": "Confirmation string, 15 shots at Brooks; 5.1 C air, 914 hPa station, RH 56 %, DA 2,386 ft (Tempest at 10:14); wind by the forecast model SW 21 to 31 km/h gusting 37 to 51, not measured over the string. Groups not recorded yet.",
           "chargeMass": 0.0025919564,
           "showInReport": true,
           "shots": [
@@ -676,7 +676,7 @@
       "title": "Setup and sources",
       "showInReport": true,
       "isReportTemplate": false,
-      "text": "Simulator only, for velocity comparison. Not load data and not a statement that any charge is safe: use Vihtavuori's published N555 data (37.8 to 41.7 gr, 25.5\" barrel, Lapua small-primer brass, COL 2.709\") and stop at the first pressure sign.\n\nCase capacity: one Peterson lot N150 case fired once in this rifle, 51.1 gr H2O (10.932 g empty with spent primer, 14.246 g full), 2026-12-05. Peterson lists 50.9 gr new.\n\nCOL 2.800\". Twist 1:8\" assumed (not measured). Charge temperature set to -0.5 C to match the Garmin session.\n\nThe catalogue N555 model reads about 1.6 to 2.3 % fast against Vihtavuori's published velocities; the raw velocity here is not offset-corrected. The engine's absolute pressure is not trusted.\n\nLadder 2 planned 2026-12-06: 40.0, 40.3, 40.6, 40.8 gr, 5 rounds each, weighed per numbered case.\n\nLadder 2 shot 2026-12-08 at 3.7 C as 40.0, 40.4, 40.8 and 41.2 gr (Ryland's own steps; 41.2 gr had been dropped from the plan). Every rung ran about 40 ft/s faster than Ladder 1 at the same charge, far more than the 4 C warmer day explains: barrel speeding up, scale or once-fired brass are open causes. By velocity, 40.4 gr and up are past the 2,470 ft/s ceiling where Vihtavuori's maximum would land in this 20\" barrel. Shot times: the Garmin app's CSV clock times read as Alberta time, UTC-6 in winter since Alberta's permanent change (the time-zone database gives America/Edmonton UTC-6 in December 2026). Group sizes in the charge notes are estimates from phone photos. No pressure signs on any Ladder 2 case (Ryland, 2026-12-17). Confirmation shot 2026-12-18 at Brooks, about 6 C: 15 shots at 40.0 gr, 2,486.8 ft/s, SD 9.0, ES 35 (14 ft/s faster than on 2026-12-08, still climbing; about 17 ft/s past the 2,470 ft/s ceiling)."
+      "text": "Simulator only, for velocity comparison. Not load data and not a statement that any charge is safe: use Vihtavuori's published N555 data (37.8 to 41.7 gr, 25.5\" barrel, Lapua small-primer brass, COL 2.709\") and stop at the first pressure sign.\n\nCase capacity: one Peterson lot N150 case fired once in this rifle, 51.1 gr H2O (10.932 g empty with spent primer, 14.246 g full), 2026-12-05. Peterson lists 50.9 gr new.\n\nCOL 2.800\". Twist 1:8\" assumed (not measured). Charge temperature set to -0.5 C to match the Garmin session.\n\nThe catalogue N555 model reads about 1.6 to 2.3 % fast against Vihtavuori's published velocities; the raw velocity here is not offset-corrected. The engine's absolute pressure is not trusted.\n\nLadder 2 planned 2026-12-06: 40.0, 40.3, 40.6, 40.8 gr, 5 rounds each, weighed per numbered case.\n\nLadder 2 shot 2026-12-08 at 3.7 C as 40.0, 40.4, 40.8 and 41.2 gr (Ryland's own steps; 41.2 gr had been dropped from the plan). Every rung ran about 40 ft/s faster than Ladder 1 at the same charge, far more than the 4 C warmer day explains: barrel speeding up, scale or once-fired brass are open causes. By velocity, 40.4 gr and up are past the 2,470 ft/s ceiling where Vihtavuori's maximum would land in this 20\" barrel. Shot times: the Garmin app's CSV clock times read as Alberta time, UTC-6 in winter since Alberta's permanent change (the time-zone database gives America/Edmonton UTC-6 in December 2026). Group sizes in the charge notes are estimates from phone photos. No pressure signs on any Ladder 2 case (Ryland, 2026-12-17). Confirmation shot 2026-12-18 at Brooks, 5.1 C air: 15 shots at 40.0 gr, 2,486.8 ft/s, SD 9.0, ES 35 (14 ft/s faster than on 2026-12-08, still climbing; about 17 ft/s past the 2,470 ft/s ceiling)."
     }
   ],
   "pictures": []
