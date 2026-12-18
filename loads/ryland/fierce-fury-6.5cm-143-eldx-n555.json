@@ -567,7 +567,7 @@
       "charges": [
         {
           "label": "40.0 gr",
-          "note": "Confirmation string, 15 shots at Brooks; 5.1 C air, 914 hPa station, RH 56 %, DA 2,386 ft (Tempest at 10:14); wind by the forecast model SW 21 to 31 km/h gusting 37 to 51, not measured over the string. Groups not recorded yet.",
+          "note": "Confirmation string, 15 shots at Brooks; 5.1 C air, 914 hPa station, RH 56 %, DA 2,386 ft (Tempest at 10:14); wind 10 to 12 mph by Ryland's WEATHERmeter, direction not given (247 at 10:14). Groups not recorded yet.",
           "chargeMass": 0.0025919564,
           "showInReport": true,
           "shots": [

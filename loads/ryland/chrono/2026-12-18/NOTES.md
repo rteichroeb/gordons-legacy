@@ -29,6 +29,7 @@ The Fury string was fired in two parts: shots 1–7 from 9:47 to 9:55 (2483.9 fp
 ## Conditions
 
 - **Measured, 10:14 AM** (WeatherFlow Tempest WEATHERmeter in Hornady 4DOF, screenshot; between the Fury string and the PRC string): air **5.1 °C**, station pressure 27.00 inHg (914 hPa), RH 56 %, dew point −3.0 °C, density altitude 2,386 ft. Wind read 0.0 mph at 247° at that instant: one snapshot, possibly a lull or the meter not held into the wind; it is not an average over the strings.
+- **Wind during the shooting: 10 to 12 mph (16 to 19 km/h)**, Ryland's reading from the WEATHERmeter (2026-12-18). Direction not given; if it was the meter's 247°, that is about 23° off the line of fire at this west-facing range, so roughly 4 to 5 mph across: about 0.2 to 0.3" of drift at 100 yd. The forecast model's 21 to 31 km/h, gusts to 51, overstated it.
 - **Not recorded yet:** ammo temperature, groups.
 - Open-Meteo's forecast model for Brooks, 9 to 11 AM (not a station): **about 5 to 6 °C**, wind 21 to 31 km/h from SW (224 to 234°), gusts 37 to 51 km/h. That is warmer and windier than the forecast of the evening before (1 °C, 8 to 18 km/h). At a west-facing range, a 234° wind is about 36° off the line of fire: roughly 60 % of it across.
 
